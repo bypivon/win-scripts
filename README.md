@@ -5,6 +5,12 @@
 - Enfocado al gaming.
 - Uso en Windows 10 y 11 x64.
 
+> [!IMPORTANT]
+> Como usar - How to use? 
+> 1. Actualizar sistema operativo.
+> 2. Descargar scripts.
+> 3. Ejecutar script deseado.
+
 ## reg_kbm_cfg
 - Enfocado a reducir el tiempo de respuesta en mouse y teclado, además tiene la posibilidad de quitar todos los sonidos del sistema operativo.
 
@@ -43,7 +49,6 @@
 - https://stackoverflow.com/questions/3744032/why-are-net-timers-limited-to-15-ms-resolution
 - https://github.com/zoicware/RepairBadTweaks
 - https://donewmouseaccel.blogspot.com/2010/04/markc-mouse-acceleration-fix-builder.html
-- https://blogs.windows.com/windowsdeveloper/2023/05/26/delivering-delightful-performance-for-more-than-one-billion-users-worldwide/
 - & more people.
 
 ###### Se agradecen los comentarios y las críticas constructivas.
