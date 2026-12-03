@@ -401,7 +401,7 @@ REM ============================================= SYSTEM GRAL
    REM Limitar ancho de banda reservable
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Psched" "NonBestEffortLimit" "REG_DWORD" "0"
    REM Limitar paquetes pendientes
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Psched" "MaxOutstandingSends" "REG_DWORD" "0"
+   REM reg add "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Psched" /v "MaxOutstandingSends" /t REG_DWORD /d "0" /f
    REM Establecer resolución del temporizador (WIN 11 EN ADELANTE PUEDE PERJUDICAR Y NO ES NECESARIO)
    REM reg add "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Psched" /v "TimerResolution" /t REG_DWORD /d "1" /f
    REM configuracion de equipo > plantillas administrativas > Red > Indicador de estado conectividad de la red
@@ -505,12 +505,23 @@ REM ============================================= SYSTEM GRAL
    "%SystemRoot%\System32\Dism.exe" /Online /disable-feature /featurename:SmbDirect /Quiet /NoRestart >> "%log_file%"
 
    REM IMPRESION
-   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'Spooler','PrintNotify','PrintDeviceConfigurationService','PrintScanBrokerService','PrintWorkflowUserSvc','PrintWorkflowUserSvc_*','Fax' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'Spooler','PrintNotify','PrintDeviceConfigurationService','PrintScanBrokerService','PrintWorkflowUserSvc','PrintWorkflowUserSvc_*','Fax','McpManagementService' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+
+   REM ESCRITORIO REMOTO (HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Terminal Server - fDenyTSConnections)
+   REM Configuracion de equipo > plantillas administrativas > servicios de escritorio remoto > host de sesion de escritorio remoto > conexiones
+   REM Permitir que los usuarios se conecten de forma remota mediante Servicios de Escritorio remoto
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services" "fDenyTSConnections" "REG_DWORD" "1"
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'WinRM','RasAuto','RasMan','RemoteRegistry','TermService','SessionEnv','RemoteAccess','UmRdpService','rdpbus','umbus','CompositeBus' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+
+   REM TARJETA INTELIGENTE
+   REM Configuracion de equipo > plantillas administrativas > Tarjeta inteligente
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\ScPnP" "EnableScPnP" "REG_DWORD" "0"
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'ScDeviceEnum','SCardSvr','SCPolicySvc' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 REM ============================================= END SYSTEM GRAL
 
 REM ============================================= VISUAL EFFECTS AND MORE
    REM Quitar fondo escritorio
-   call :reg_add_log "HKEY_CURRENT_USER\Control Panel\Desktop" "WallPaper" "REG_SZ" " "
+   call :reg_add_log "HKEY_CURRENT_USER\Control Panel\Desktop" "WallPaper" "REG_SZ" "-"
    REM Delay Menu Inicio
    call :reg_add_log "HKEY_CURRENT_USER\Control Panel\Desktop" "MenuShowDelay" "REG_SZ" "0" 
 
@@ -1600,7 +1611,7 @@ REM =============================================
    REM Limitar ancho de banda reservable
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Psched" "NonBestEffortLimit"
    REM Limitar paquetes pendientes
-   call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Psched" "MaxOutstandingSends"
+   REM reg delete "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Psched" /v "MaxOutstandingSends" /f
    REM Establecer resolución del temporizador (WIN 11 EN ADELANTE PUEDE PERJUDICAR Y NO ES NECESARIO)
    REM reg delete "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Psched" /v "TimerResolution" /f
    REM configuracion de equipo > plantillas administrativas > Red > Indicador de estado conectividad de la red
@@ -1681,7 +1692,19 @@ REM =============================================
    call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\RetailDemo" "Start" "REG_DWORD" "3"
 
    REM IMPRESION
-   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'Spooler','PrintNotify','PrintDeviceConfigurationService','PrintScanBrokerService','PrintWorkflowUserSvc','PrintWorkflowUserSvc_*','Fax' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'Spooler','PrintNotify','PrintDeviceConfigurationService','PrintScanBrokerService','PrintWorkflowUserSvc','PrintWorkflowUserSvc_*','Fax','McpManagementService' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+
+   REM ESCRITORIO REMOTO (HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Terminal Server - fDenyTSConnections)
+   REM Configuracion de equipo > plantillas administrativas > servicios de escritorio remoto > host de sesion de escritorio remoto > conexiones
+   REM Permitir que los usuarios se conecten de forma remota mediante Servicios de Escritorio remoto
+   call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services" "fDenyTSConnections"
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'WinRM','RasAuto','RasMan','RemoteRegistry','TermService','SessionEnv','RemoteAccess','UmRdpService','rdpbus','umbus','CompositeBus' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+
+   REM TARJETA INTELIGENTE
+   REM Configuracion de equipo > plantillas administrativas > Tarjeta inteligente
+   call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\ScPnP" "EnableScPnP"
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'ScDeviceEnum','SCardSvr','SCPolicySvc' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+REM ============================================= END SYSTEM GRAL
 
 REM ============================================= VISUAL EFFECTS AND MORE
    REM Quitar fondo escritorio
@@ -1979,7 +2002,7 @@ REM ============================================= TELEMETRY
    REM reg delete "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" /v "DisableWindowsUpdateAccess" /f
 
    REM APP-V Y UEV
-   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'UevAgentService','UevAgentDriver','AppVClient','AppvVemgr','AppvVfs','AppvStrm' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'UevAgentService','UevAgentDriver','AppVClient','AppvVemgr','AppvVfs','AppvStrm','vmicvmsession','vmvss','vmicvss','vmbus','VMBusHID','Vid','netvsc','HvHost','luafv','gencounter','hvcrash','hvservice','vm3dservice','vmicguestinterface','vmicheartbeat','vmickvpexchange','vmicrdv','vmicshutdown','vmictimesync' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 
    REM APP-V (Se requiere al menos Windows Server 2016 o Windows 10)
    REM configuracion de equipo > plantillas administrativas > Sistema > App-V
