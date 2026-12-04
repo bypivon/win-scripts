@@ -496,14 +496,8 @@ REM ============================================= SYSTEM GRAL
    call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\wisvc" "Start" "REG_DWORD" "4"
    call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\RetailDemo" "Start" "REG_DWORD" "4"
 
-   REM DESHABILITAR SMB
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\LanmanWorkstation" "Start" "REG_DWORD" "4"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\LanmanServer" "Start" "REG_DWORD" "4"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\PeerDistSvc" "Start" "REG_DWORD" "4"
-   REM Deshabilitar SMB1
-   call :run_ps "Disable-WindowsOptionalFeature -Online -FeatureName SMB1Protocol -NoRestart"
-   REM Deshabilitar SMB Direct
-   call :run_ps "Disable-WindowsOptionalFeature -Online -FeatureName SMBDirect -NoRestart"
+   REM SMB
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'LanmanWorkstation','LanmanServer','PeerDistSvc' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 
    REM ESCRITORIO REMOTO (HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Terminal Server - fDenyTSConnections)
    REM Configuracion de equipo > plantillas administrativas > servicios de escritorio remoto > host de sesion de escritorio remoto > conexiones
@@ -526,6 +520,7 @@ REM ============================================= SYSTEM GRAL
    REM .NET 3.5 + 4.8 ADVANCED
    call :run_ps "Enable-WindowsOptionalFeature -Online -FeatureName NetFx3 -All -NoRestart"
    call :run_ps "Enable-WindowsOptionalFeature -Online -FeatureName NetFx4-AdvSrvs -All -NoRestart"
+   call :run_ps "Enable-WindowsOptionalFeature -Online -FeatureName NetFx4Extended-ASPNET45 -All -NoRestart"
 REM ============================================= END SYSTEM GRAL
 
 REM ============================================= VISUAL EFFECTS AND MORE
@@ -812,7 +807,7 @@ REM ============================================= TELEMETRY
 
    REM HYPER-V, APP-V Y UEV
    call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'UevAgentService','UevAgentDriver','AppVClient','AppvVemgr','AppvVfs','AppvStrm','vmicvmsession','vmvss','vmicvss','vmbus','vmgid','VMBusHID','Vid','netvsc','HvHost','luafv','gencounter','hvcrash','hvservice','vm3dservice','vmicguestinterface','vmicheartbeat','vmickvpexchange','vmicrdv','vmicshutdown','vmictimesync' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
-   call :run_ps "Disable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V-All -NoRestart"
+   REM call :run_ps "Disable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V-All -NoRestart"
    bcdedit /set hypervisorlaunchtype off >> "%log_file%"
 
    REM APP-V (Se requiere al menos Windows Server 2016 o Windows 10)
@@ -1211,7 +1206,8 @@ if /i "%os_ver%"=="10" (
    call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\GameBar" "GamepadNexusChordEnabled" "REG_DWORD" "0"
 
    REM RECALL (Como mínimo, Windows 11 Pro, Enterprise o Education con el Espacio aislado de Windows)
-   "%SystemRoot%\System32\Dism.exe" /Online /disable-feature /featurename:recall /Quiet /NoRestart >> "%log_file%"
+   call :run_ps "Disable-WindowsOptionalFeature -Online -FeatureName Recall -NoRestart"
+   REM "%SystemRoot%\System32\Dism.exe" /Online /disable-feature /featurename:recall /Quiet /NoRestart >> "%log_file%"
    REM call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\WSAIFabricSvc" "Start" "REG_DWORD" "4"
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsAI" "AllowRecallEnablement" "REG_DWORD" "0"
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsAI" "AllowRecallExport" "REG_DWORD" "0"
@@ -1701,6 +1697,9 @@ REM =============================================
    call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\UsoSvc" "Start" "REG_DWORD" "3"
    call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\wisvc" "Start" "REG_DWORD" "3"
    call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\RetailDemo" "Start" "REG_DWORD" "3"
+
+   REM SMB
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'LanmanWorkstation','LanmanServer','PeerDistSvc' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 
    REM IMPRESION
    call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'Spooler','PrintNotify','PrintDeviceConfigurationService','PrintScanBrokerService','PrintWorkflowUserSvc','PrintWorkflowUserSvc_*','Fax','McpManagementService' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
@@ -2311,7 +2310,7 @@ if errorlevel 1 ( set "ts_set=act" & goto capabilities )
 
 :capabilities
 set "cap_set="
-echo %alert_info%Permite agregar/remover las caracteristicas de windows como por ejemplo impresion, wallpapers, openssh, hello, etc.
+echo %alert_info%Agregar/remover caracteristicas innecesarias de Win por ej: impresion, recall, wallpapers, openssh, hello, etc.
 choice /c 12O /n /m "%alert_question% 1:Agregar / 2:Remover / O:Omitir"
 if errorlevel 3 ( set "cap_set=omit" & goto apply_tweaks_misce )
 if errorlevel 2 ( set "cap_set=dct" & goto apply_tweaks_misce )
@@ -2721,7 +2720,7 @@ if /i "%ts_set%"=="act" (
    echo %alert_log%Task scheduler omitido.
    echo === TASK SCHEDULER OMITTED === >> "%log_file%"
 )
-   
+
 REM CAPABILITIES/FEATURES QUESTIONS
 if /i "%cap_set%"=="act" (
    echo === ACTIVE CAPABILITIES === >> "%log_file%"
@@ -2738,6 +2737,14 @@ if /i "%cap_set%"=="act" (
    call :run_ps "Add-WindowsCapability -Online -Name 'Hello.Face.20134~~~~0.0.1.0'"
    call :run_ps "Add-WindowsCapability -Online -Name 'MathRecognizer~~~~0.0.1.0'"
    call :run_ps "Enable-WindowsOptionalFeature -Online -FeatureName WorkFolders-Client -NoRestart"
+   call :run_ps "Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V-All -NoRestart"
+   call :run_ps "Enable-WindowsOptionalFeature -Online -FeatureName VirtualMachinePlatform -NoRestart"
+   call :run_ps "Enable-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform -NoRestart"
+   call :run_ps "Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-RemoteDesktopConnection -NoRestart"
+   call :run_ps "Enable-WindowsOptionalFeature -Online -FeatureName MSRDC-Infrastructure -NoRestart"
+   REM call :run_ps "Enable-WindowsOptionalFeature -Online -FeatureName Recall -NoRestart"
+   REM call :run_ps "Disable-WindowsOptionalFeature -Online -FeatureName SMB1Protocol -NoRestart"
+   REM call :run_ps "Disable-WindowsOptionalFeature -Online -FeatureName SMBDirect -NoRestart"
 
    echo %alert_success%Capabilities/features agregadas.
    echo === END ACTIVE CAPABILITIES === >> "%log_file%"
@@ -2765,6 +2772,21 @@ if /i "%cap_set%"=="act" (
    call :run_ps "Remove-WindowsCapability -Online -Name 'MathRecognizer~~~~0.0.1.0'"
    REM SINC. CARPETAS DE TRABAJO
    call :run_ps "Disable-WindowsOptionalFeature -Online -FeatureName WorkFolders-Client -NoRestart"
+   REM HYPER-V
+   call :run_ps "Disable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V-All -NoRestart"
+   REM VIRTUALIZACION Y SUBSISTEMA LINUX
+   call :run_ps "Disable-WindowsOptionalFeature -Online -FeatureName Microsoft-Windows-Subsystem-Linux -NoRestart"
+   call :run_ps "Disable-WindowsOptionalFeature -Online -FeatureName VirtualMachinePlatform -NoRestart"
+   call :run_ps "Disable-WindowsOptionalFeature -Online -FeatureName HypervisorPlatform -NoRestart"
+   REM ESCRITORIO REMOTO Y MS RDC
+   call :run_ps "Disable-WindowsOptionalFeature -Online -FeatureName Microsoft-RemoteDesktopConnection -NoRestart"
+   call :run_ps "Disable-WindowsOptionalFeature -Online -FeatureName MSRDC-Infrastructure -NoRestart"
+   REM RECALL
+   call :run_ps "Disable-WindowsOptionalFeature -Online -FeatureName Recall -NoRestart"
+   REM SMB1
+   call :run_ps "Disable-WindowsOptionalFeature -Online -FeatureName SMB1Protocol -NoRestart"
+   REM SMB Direct
+   call :run_ps "Disable-WindowsOptionalFeature -Online -FeatureName SMBDirect -NoRestart"
 
    echo %alert_success%Capabilities/features quitadas.
    echo === END REMOVE CAPABILITIES === >> "%log_file%"
