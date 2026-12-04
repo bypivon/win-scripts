@@ -496,22 +496,35 @@ REM ============================================= SYSTEM GRAL
    call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\wisvc" "Start" "REG_DWORD" "4"
    call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\RetailDemo" "Start" "REG_DWORD" "4"
 
+   REM INFRAESTRUCTURA DESCUBRIMIENTO DE REDES (COMPARTIR EN RED LOCAL) Function Discovery Resource Publication - Function Discovery Provider Host - SSDP Discovery - UPnP Device Host
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'FDResPub','fdPHost','SSDPSRV','upnphost' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+
    REM SMB
    call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'LanmanWorkstation','LanmanServer','PeerDistSvc' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
-
+   
    REM ESCRITORIO REMOTO (HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Terminal Server - fDenyTSConnections)
    REM Configuracion de equipo > plantillas administrativas > servicios de escritorio remoto > host de sesion de escritorio remoto > conexiones
    REM Permitir que los usuarios se conecten de forma remota mediante Servicios de Escritorio remoto
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services" "fDenyTSConnections" "REG_DWORD" "1"
-   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'WinRM','RasAuto','RasMan','RemoteRegistry','TermService','SessionEnv','RemoteAccess','UmRdpService','rdpbus','umbus','CompositeBus' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'WinRM','RasAuto','RasMan','RemoteRegistry','TermService','SessionEnv','RemoteAccess','UmRdpService','rdpbus' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+   REM umbus-CompositeBus-UmPass
 
    REM TARJETA INTELIGENTE
    REM Configuracion de equipo > plantillas administrativas > Tarjeta inteligente
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\ScPnP" "EnableScPnP" "REG_DWORD" "0"
-   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'ScDeviceEnum','SCardSvr','SCPolicySvc' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'ScDeviceEnum','SCardSvr','SCPolicySvc','scfilter' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 
    REM IMPRESION
    call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'Spooler','PrintNotify','PrintDeviceConfigurationService','PrintScanBrokerService','PrintWorkflowUserSvc','PrintWorkflowUserSvc_*','Fax','McpManagementService' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+
+   REM WINDOWS CONNECT NOW
+   REM Configuracion de equipo > plantillas administrativas > Red > Windows Connect Now
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WCN\UI" "DisableWcnUi" "REG_DWORD" "1"
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\wcncsvc" "Start" "REG_DWORD" "4"
+
+   REM WINDOWS INK
+   REM Configuracion de equipo > plantillas administrativas > Componentes de Windows > Area de trabajo de Windows Ink
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\WindowsInkWorkspace" "AllowWindowsInkWorkspace" "REG_DWORD" "0"
 
    REM GRAPHICS TOOLS + LEGACYCOMPONENTS + DIRECTPLAY
    call :run_ps "Add-WindowsCapability -Online -Name 'Tools.Graphics.DirectX~~~~0.0.1.0'"
@@ -730,7 +743,7 @@ REM ============================================= TELEMETRY
    REM reg add "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppCompat" /v "DisablePCA" /t REG_DWORD /d "1" /f
 
    REM CONTENIDO DE LA NUBE (Win10 1909+)
-   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'CldFlt','cloudidsvc','OneSyncSvc','OneSyncSvc_*','CDPSvc','CDPUserSvc','CDPUserSvc_*' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'CldFlt','cloudidsvc','OneSyncSvc','OneSyncSvc_*','CDPSvc','CDPUserSvc','CDPUserSvc_*','CloudBackupRestoreSvc','CloudBackupRestoreSvc_*' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 
    REM configuracion de equipo > plantillas administrativas > componentes de windows > Contenido de la nube
    REM Desactivar el contenido optimizado en la nube
@@ -806,7 +819,7 @@ REM ============================================= TELEMETRY
    REM reg add "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" /v "DisableWindowsUpdateAccess" /t REG_DWORD /d "1" /f
 
    REM HYPER-V, APP-V Y UEV
-   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'UevAgentService','UevAgentDriver','AppVClient','AppvVemgr','AppvVfs','AppvStrm','vmicvmsession','vmvss','vmicvss','vmbus','vmgid','VMBusHID','Vid','netvsc','HvHost','luafv','gencounter','hvcrash','hvservice','vm3dservice','vmicguestinterface','vmicheartbeat','vmickvpexchange','vmicrdv','vmicshutdown','vmictimesync' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'UevAgentService','UevAgentDriver','AppVClient','AppvVemgr','AppvVfs','AppvStrm','vmicvmsession','vmvss','vmicvss','vmbus','vmgid','VMBusHID','Vid','netvsc','HvHost','luafv','gencounter','hvcrash','hvservice','vm3dservice','vmicguestinterface','vmicheartbeat','vmickvpexchange','vmicrdv','vmicshutdown','vmictimesync','bttflt' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
    REM call :run_ps "Disable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V-All -NoRestart"
    bcdedit /set hypervisorlaunchtype off >> "%log_file%"
 
@@ -1697,6 +1710,9 @@ REM =============================================
    call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\UsoSvc" "Start" "REG_DWORD" "3"
    call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\wisvc" "Start" "REG_DWORD" "3"
    call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\RetailDemo" "Start" "REG_DWORD" "3"
+   
+   REM INFRAESTRUCTURA DESCUBRIMIENTO DE REDES (COMPARTIR EN RED LOCAL) Function Discovery Resource Publication - Function Discovery Provider Host - SSDP Discovery - UPnP Device Host
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'FDResPub','fdPHost','SSDPSRV','upnphost' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 
    REM SMB
    call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'LanmanWorkstation','LanmanServer','PeerDistSvc' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
@@ -1704,16 +1720,23 @@ REM =============================================
    REM IMPRESION
    call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'Spooler','PrintNotify','PrintDeviceConfigurationService','PrintScanBrokerService','PrintWorkflowUserSvc','PrintWorkflowUserSvc_*','Fax','McpManagementService' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 
+   REM WINDOWS CONNECT NOW
+   call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WCN\UI" "DisableWcnUi"
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\wcncsvc" "Start" "REG_DWORD" "3"
+
+   REM WINDOWS INK
+   call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\WindowsInkWorkspace" "AllowWindowsInkWorkspace"
+
    REM ESCRITORIO REMOTO (HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Terminal Server - fDenyTSConnections)
    REM Configuracion de equipo > plantillas administrativas > servicios de escritorio remoto > host de sesion de escritorio remoto > conexiones
    REM Permitir que los usuarios se conecten de forma remota mediante Servicios de Escritorio remoto
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows NT\Terminal Services" "fDenyTSConnections"
-   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'WinRM','RasAuto','RasMan','RemoteRegistry','TermService','SessionEnv','RemoteAccess','UmRdpService','rdpbus','umbus','CompositeBus' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'WinRM','RasAuto','RasMan','RemoteRegistry','TermService','SessionEnv','RemoteAccess','UmRdpService','rdpbus' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 
    REM TARJETA INTELIGENTE
    REM Configuracion de equipo > plantillas administrativas > Tarjeta inteligente
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\ScPnP" "EnableScPnP"
-   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'ScDeviceEnum','SCardSvr','SCPolicySvc' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'ScDeviceEnum','SCardSvr','SCPolicySvc','scfilter' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 REM ============================================= END SYSTEM GRAL
 
 REM ============================================= VISUAL EFFECTS AND MORE
@@ -1939,7 +1962,7 @@ REM ============================================= TELEMETRY
    REM reg delete "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppCompat" /v "DisablePCA" /f
 
    REM CONTENIDO DE LA NUBE (Win10 1909+)
-   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'CldFlt','cloudidsvc','OneSyncSvc','OneSyncSvc_*','CDPSvc','CDPUserSvc','CDPUserSvc_*' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'CldFlt','cloudidsvc','OneSyncSvc','OneSyncSvc_*','CDPSvc','CDPUserSvc','CDPUserSvc_*','CloudBackupRestoreSvc','CloudBackupRestoreSvc_*' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 
    REM configuracion de equipo > plantillas administrativas > componentes de windows > Contenido de la nube
    REM Desactivar el contenido optimizado en la nube
@@ -2012,7 +2035,7 @@ REM ============================================= TELEMETRY
    REM reg delete "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" /v "DisableWindowsUpdateAccess" /f
 
    REM APP-V Y UEV
-   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'UevAgentService','UevAgentDriver','AppVClient','AppvVemgr','AppvVfs','AppvStrm','vmicvmsession','vmvss','vmicvss','vmbus','vmgid','VMBusHID','Vid','netvsc','HvHost','luafv','gencounter','hvcrash','hvservice','vm3dservice','vmicguestinterface','vmicheartbeat','vmickvpexchange','vmicrdv','vmicshutdown','vmictimesync' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'UevAgentService','UevAgentDriver','AppVClient','AppvVemgr','AppvVfs','AppvStrm','vmicvmsession','vmvss','vmicvss','vmbus','vmgid','VMBusHID','Vid','netvsc','HvHost','luafv','gencounter','hvcrash','hvservice','vm3dservice','vmicguestinterface','vmicheartbeat','vmickvpexchange','vmicrdv','vmicshutdown','vmictimesync','bttflt' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
    bcdedit /set hypervisorlaunchtype auto >> "%log_file%"
 
    REM APP-V (Se requiere al menos Windows Server 2016 o Windows 10)
@@ -2280,41 +2303,57 @@ REM ============================================= END RESET REGKEYS
 set "wd_set="
 echo %alert_warning%Desactivar Windows Defender hara que pierda seguridad, siga con precaucion.
 choice /c 12O /n /m "%alert_question% 1:Activar AV / 2:Limitar/deshabilitar AV / O:Omitir"
-if errorlevel 3 ( set "wd_set=omit" & goto bitlocker )
-if errorlevel 2 ( set "wd_set=dct" & goto bitlocker )
-if errorlevel 1 ( set "wd_set=act" & goto bitlocker )
+if errorlevel 3 ( set "wd_set=omit" & goto bitlocker_module )
+if errorlevel 2 ( set "wd_set=dct" & goto bitlocker_module )
+if errorlevel 1 ( set "wd_set=act" & goto bitlocker_module )
 
-:bitlocker
+:bitlocker_module
 set "bit_set="
 echo %alert_info%Pertenece al algoritmo de encriptacion del disco.
 choice /c 12O /n /m "%alert_question% 1:Activar BitLocker / 2:Desactivar BitLocker / O:Omitir"
-if errorlevel 3 ( set "bit_set=omit" & goto darkmode )
-if errorlevel 2 ( set "bit_set=dct" & goto darkmode )
-if errorlevel 1 ( set "bit_set=act" & goto darkmode )
+if errorlevel 3 ( set "bit_set=omit" & goto darkmode_module )
+if errorlevel 2 ( set "bit_set=dct" & goto darkmode_module )
+if errorlevel 1 ( set "bit_set=act" & goto darkmode_module )
 
-:darkmode
+:darkmode_module
 set "dk_set="
 echo %alert_info%Estilo visual del sistema operativo.
 choice /c 12O /n /m "%alert_question% 1:Dark mode / 2:Light mode / O:Omitir"
-if errorlevel 3 ( set "dk_set=omit" & goto taskscheduler )
-if errorlevel 2 ( set "dk_set=rst" & goto taskscheduler )
-if errorlevel 1 ( set "dk_set=act" & goto taskscheduler )
+if errorlevel 3 ( set "dk_set=omit" & goto taskscheduler_module )
+if errorlevel 2 ( set "dk_set=rst" & goto taskscheduler_module )
+if errorlevel 1 ( set "dk_set=act" & goto taskscheduler_module )
 
-:taskscheduler
+:taskscheduler_module
 set "ts_set="
 echo %alert_warning%Desactivar el programador de tareas puede dar algunos inconvenientes.
 choice /c 12O /n /m "%alert_question% 1:Activar Task Scheduler / 2:Desactivar Task Scheduler / O:Omitir"
-if errorlevel 3 ( set "ts_set=omit" & goto capabilities )
-if errorlevel 2 ( set "ts_set=dct" & goto capabilities )
-if errorlevel 1 ( set "ts_set=act" & goto capabilities )
+if errorlevel 3 ( set "ts_set=omit" & goto capabilities_module )
+if errorlevel 2 ( set "ts_set=dct" & goto capabilities_module )
+if errorlevel 1 ( set "ts_set=act" & goto capabilities_module )
 
-:capabilities
+:capabilities_module
 set "cap_set="
 echo %alert_info%Agregar/remover caracteristicas innecesarias de Win por ej: impresion, recall, wallpapers, openssh, hello, etc.
 choice /c 12O /n /m "%alert_question% 1:Agregar / 2:Remover / O:Omitir"
-if errorlevel 3 ( set "cap_set=omit" & goto apply_tweaks_misce )
-if errorlevel 2 ( set "cap_set=dct" & goto apply_tweaks_misce )
-if errorlevel 1 ( set "cap_set=act" & goto apply_tweaks_misce )
+if errorlevel 3 ( set "cap_set=omit" & goto bluetooth_module )
+if errorlevel 2 ( set "cap_set=dct" & goto bluetooth_module )
+if errorlevel 1 ( set "cap_set=act" & goto bluetooth_module )
+
+:bluetooth_module
+set "bt_set="
+echo %alert_info%Puede optar por desactivar la infraestructura bluetooth si no posee dispositivos que usen esta tecnologia.
+choice /c 12O /n /m "%alert_question% 1:Activar / 2:Desactivar / O:Omitir"
+if errorlevel 3 ( set "bt_set=omit" & goto notifications_module )
+if errorlevel 2 ( set "bt_set=dct" & goto notifications_module )
+if errorlevel 1 ( set "bt_set=act" & goto notifications_module )
+
+:notifications_module
+set "noti_set="
+echo %alert_info%Puede desactivar las notificaciones del sistema si desea cero interrupciones.
+choice /c 12O /n /m "%alert_question% 1:Activar / 2:Desactivar / O:Omitir"
+if errorlevel 3 ( set "noti_set=omit" & goto apply_tweaks_misce )
+if errorlevel 2 ( set "noti_set=dct" & goto apply_tweaks_misce )
+if errorlevel 1 ( set "noti_set=act" & goto apply_tweaks_misce )
 
 REM =============================================
 REM APPLY TWEAKS MISCE
@@ -2324,7 +2363,7 @@ echo === START MISCE REGKEYS === >> "%log_file%"
 echo %alert_log%Aplicando ajustes adicionales ..
 taskkill /F /IM explorer.exe >nul 2>&1
 
-REM WIN DEFENDER QUESTIONS
+REM WIN DEFENDER ACTIONS
 if /i "%wd_set%"=="dct" (
    echo === LIMIT WINDOWS DEFENDER === >> "%log_file%"
    echo %alert_log%Limitando windows defender..
@@ -2635,7 +2674,7 @@ if /i "%wd_set%"=="dct" (
    echo === WINDOWS DEFENDER OMITTED === >> "%log_file%"
 )
 
-REM DARK MODE QUESTIONS
+REM DARK MODE ACTIONS
 if /i "%dk_set%"=="act" (
    echo === ACTIVE DARK MODE === >> "%log_file%"
    echo %alert_log%Activando modo oscuro..
@@ -2661,7 +2700,7 @@ if /i "%dk_set%"=="act" (
    echo === DARK MODE OMITTED === >> "%log_file%"
 )
 
-REM BITLOCKER QUESTIONS
+REM BITLOCKER ACTIONS
 if /i "%bit_set%"=="act" (
    echo === ACTIVE BITLOCKER === >> "%log_file%"
    echo %alert_log%Activando BitLocker..
@@ -2695,7 +2734,7 @@ if /i "%bit_set%"=="act" (
    echo === BITLOCKER OMITTED === >> "%log_file%"
 )
 
-REM TASK SCHEDULER QUESTIONS
+REM TASK SCHEDULER ACTIONS
 if /i "%ts_set%"=="act" (
    echo === ACTIVE TASK SCHEDULER === >> "%log_file%"
    echo %alert_log%Activando Task scheduler..
@@ -2721,7 +2760,7 @@ if /i "%ts_set%"=="act" (
    echo === TASK SCHEDULER OMITTED === >> "%log_file%"
 )
 
-REM CAPABILITIES/FEATURES QUESTIONS
+REM CAPABILITIES/FEATURES ACTIONS
 if /i "%cap_set%"=="act" (
    echo === ACTIVE CAPABILITIES === >> "%log_file%"
    echo %alert_log%Agregando Capabilities/features..
@@ -2795,6 +2834,79 @@ if /i "%cap_set%"=="act" (
    echo %alert_log%Capabilities/features omitido.
    echo === CAPABILITIES OMITTED === >> "%log_file%"
 )
+
+REM BLUETHOOTH ACTIONS
+if /i "%bt_set%"=="act" (
+   echo === ACTIVE BLUETHOOTH === >> "%log_file%"
+   echo %alert_log%Activando Bluetooth..
+
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'bthserv','BluetoothUserService','BluetoothUserService_*','DevicesFlowUserSvc','DevicesFlowUserSvc_*','BTHUSB','BTHPORT','BTHMODEM','BthMini','BthLEEnum','BthHFEnum','BthEnum','BthAvctpSvc','BthA2dp','BTAGService','Microsoft_Bluetooth_AvrcpTransport' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\bluetooth" "Value" "REG_SZ" "Allow"
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\bluetoothSync" "Value" "REG_SZ" "Allow"
+
+   echo %alert_success%Bluetooth configurado.
+   echo === END ACTIVE BLUETHOOTH === >> "%log_file%"
+
+) else if /i "%bt_set%"=="dct" (
+   echo === DESACTIVATE BLUETHOOTH === >> "%log_file%"
+   echo %alert_log%Desactivando Bluetooth..
+
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'bthserv','BluetoothUserService','BluetoothUserService_*','DevicesFlowUserSvc','DevicesFlowUserSvc_*','BTHUSB','BTHPORT','BTHMODEM','BthMini','BthLEEnum','BthHFEnum','BthEnum','BthAvctpSvc','BthA2dp','BTAGService','Microsoft_Bluetooth_AvrcpTransport' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\bluetooth" "Value" "REG_SZ" "Deny"
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\bluetoothSync" "Value" "REG_SZ" "Deny"
+
+   echo %alert_success%Bluetooth configurado.
+   echo === END DESACTIVATE BLUETHOOTH === >> "%log_file%"
+
+) else if /i "%bt_set%"=="omit" (
+   echo %alert_log%Bluetooth omitido.
+   echo === BLUETHOOTH OMITTED === >> "%log_file%"
+)
+
+REM NOTIFICATION ACTIONS
+if /i "%noti_set%"=="act" (
+   echo === ACTIVE NOTIFICATIONS === >> "%log_file%"
+   echo %alert_log%Activando Notificaciones..
+
+   REM NOTIFICACIONES DEL SISTEMA
+   REM Quitar las notificaciones y el Centro de actividades (Se requiere al menos Windows Server 2016 o Windows 10)
+   call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Explorer" "DisableNotificationCenter"
+   REM configuracion de equipo > plantillas administrativas > Menu inicio y barra de tareas > Notificaciones
+   REM Desactivar las notificaciones del sistema
+   call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\CurrentVersion\PushNotifications" "NoToastApplicationNotification"
+   call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\CurrentVersion\PushNotifications" "NoCloudApplicationNotification"
+   call :reg_del_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\PushNotifications" "ToastEnabled"
+   REM Permitir que las aplicaciones de Windows accedan a las notificaciones
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'WpnService','WpnUserService','WpnUserService_*' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 2 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 2 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+   call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy" "LetAppsAccessNotifications"
+
+   echo %alert_success%Notificaciones configurado.
+   echo === END ACTIVE NOTIFICATIONS === >> "%log_file%"
+
+) else if /i "%noti_set%"=="dct" (
+   echo === DESACTIVATE NOTIFICATIONS === >> "%log_file%"
+   echo %alert_log%Desactivando Notificaciones..
+
+   REM NOTIFICACIONES DEL SISTEMA
+   REM Quitar las notificaciones y el Centro de actividades (Se requiere al menos Windows Server 2016 o Windows 10)
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Explorer" "DisableNotificationCenter" "REG_DWORD" "1"
+   REM configuracion de equipo > plantillas administrativas > Menu inicio y barra de tareas > Notificaciones
+   REM Desactivar las notificaciones del sistema
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\CurrentVersion\PushNotifications" "NoToastApplicationNotification" "REG_DWORD" "1"
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\CurrentVersion\PushNotifications" "NoCloudApplicationNotification" "REG_DWORD" "1"
+   call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\PushNotifications" "ToastEnabled" "REG_DWORD" "0"
+   REM Permitir que las aplicaciones de Windows accedan a las notificaciones
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'WpnService','WpnUserService','WpnUserService_*' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy" "LetAppsAccessNotifications" "REG_DWORD" "2"
+
+   echo %alert_success%Notificaciones configurado.
+   echo === END DESACTIVATE NOTIFICATIONS === >> "%log_file%"
+
+) else if /i "%noti_set%"=="omit" (
+   echo %alert_log%Notificaciones omitido.
+   echo === NOTIFICATIONS OMITTED === >> "%log_file%"
+)
+
    start "" explorer.exe >nul 2>&1
    echo %alert_log%Ajustes adicionales completados.
    echo %alert_success%Todos los ajustes se han configurado. Puede revisar logs.
