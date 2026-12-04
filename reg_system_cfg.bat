@@ -500,12 +500,10 @@ REM ============================================= SYSTEM GRAL
    call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\LanmanWorkstation" "Start" "REG_DWORD" "4"
    call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\LanmanServer" "Start" "REG_DWORD" "4"
    call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\PeerDistSvc" "Start" "REG_DWORD" "4"
-   call :run_ps "Write-Output '[SMB]: Trying disable SMB..'; Set-SmbServerConfiguration -EnableSMB2Protocol $false -Confirm:$false"
-   "%SystemRoot%\System32\Dism.exe" /Online /disable-feature /featurename:SMB1Protocol /Quiet /NoRestart >> "%log_file%"
-   "%SystemRoot%\System32\Dism.exe" /Online /disable-feature /featurename:SmbDirect /Quiet /NoRestart >> "%log_file%"
-
-   REM IMPRESION
-   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'Spooler','PrintNotify','PrintDeviceConfigurationService','PrintScanBrokerService','PrintWorkflowUserSvc','PrintWorkflowUserSvc_*','Fax','McpManagementService' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+   REM Deshabilitar SMB1
+   call :run_ps "Disable-WindowsOptionalFeature -Online -FeatureName SMB1Protocol -NoRestart"
+   REM Deshabilitar SMB Direct
+   call :run_ps "Disable-WindowsOptionalFeature -Online -FeatureName SMBDirect -NoRestart"
 
    REM ESCRITORIO REMOTO (HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Terminal Server - fDenyTSConnections)
    REM Configuracion de equipo > plantillas administrativas > servicios de escritorio remoto > host de sesion de escritorio remoto > conexiones
@@ -517,6 +515,17 @@ REM ============================================= SYSTEM GRAL
    REM Configuracion de equipo > plantillas administrativas > Tarjeta inteligente
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\ScPnP" "EnableScPnP" "REG_DWORD" "0"
    call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'ScDeviceEnum','SCardSvr','SCPolicySvc' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+
+   REM IMPRESION
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'Spooler','PrintNotify','PrintDeviceConfigurationService','PrintScanBrokerService','PrintWorkflowUserSvc','PrintWorkflowUserSvc_*','Fax','McpManagementService' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+
+   REM GRAPHICS TOOLS + LEGACYCOMPONENTS + DIRECTPLAY
+   call :run_ps "Add-WindowsCapability -Online -Name 'Tools.Graphics.DirectX~~~~0.0.1.0'"
+   call :run_ps "Enable-WindowsOptionalFeature -Online -FeatureName LegacyComponents -All -NoRestart"
+   call :run_ps "Enable-WindowsOptionalFeature -Online -FeatureName DirectPlay -All -NoRestart"
+   REM .NET 3.5 + 4.8 ADVANCED
+   call :run_ps "Enable-WindowsOptionalFeature -Online -FeatureName NetFx3 -All -NoRestart"
+   call :run_ps "Enable-WindowsOptionalFeature -Online -FeatureName NetFx4-AdvSrvs -All -NoRestart"
 REM ============================================= END SYSTEM GRAL
 
 REM ============================================= VISUAL EFFECTS AND MORE
@@ -801,8 +810,10 @@ REM ============================================= TELEMETRY
    REM Desactivar el acceso a todas las características de Windows Update (Al menos sistemas operativos Windows Server 2003, Windows XP Professional Service Pack 1 o Windows 2000 Service Pack 3)
    REM reg add "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" /v "DisableWindowsUpdateAccess" /t REG_DWORD /d "1" /f
 
-   REM APP-V Y UEV
+   REM HYPER-V, APP-V Y UEV
    call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'UevAgentService','UevAgentDriver','AppVClient','AppvVemgr','AppvVfs','AppvStrm','vmicvmsession','vmvss','vmicvss','vmbus','vmgid','VMBusHID','Vid','netvsc','HvHost','luafv','gencounter','hvcrash','hvservice','vm3dservice','vmicguestinterface','vmicheartbeat','vmickvpexchange','vmicrdv','vmicshutdown','vmictimesync' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+   call :run_ps "Disable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V-All -NoRestart"
+   bcdedit /set hypervisorlaunchtype off >> "%log_file%"
 
    REM APP-V (Se requiere al menos Windows Server 2016 o Windows 10)
    REM configuracion de equipo > plantillas administrativas > Sistema > App-V
@@ -2003,7 +2014,8 @@ REM ============================================= TELEMETRY
 
    REM APP-V Y UEV
    call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'UevAgentService','UevAgentDriver','AppVClient','AppvVemgr','AppvVfs','AppvStrm','vmicvmsession','vmvss','vmicvss','vmbus','vmgid','VMBusHID','Vid','netvsc','HvHost','luafv','gencounter','hvcrash','hvservice','vm3dservice','vmicguestinterface','vmicheartbeat','vmickvpexchange','vmicrdv','vmicshutdown','vmictimesync' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
- 
+   bcdedit /set hypervisorlaunchtype auto >> "%log_file%"
+
    REM APP-V (Se requiere al menos Windows Server 2016 o Windows 10)
    REM configuracion de equipo > plantillas administrativas > Sistema > App-V
    REM Habilitar el cliente de App-V.
@@ -2293,9 +2305,17 @@ if errorlevel 1 ( set "dk_set=act" & goto taskscheduler )
 set "ts_set="
 echo %alert_warning%Desactivar el programador de tareas puede dar algunos inconvenientes.
 choice /c 12O /n /m "%alert_question% 1:Activar Task Scheduler / 2:Desactivar Task Scheduler / O:Omitir"
-if errorlevel 3 ( set "ts_set=omit" & goto apply_tweaks_misce )
-if errorlevel 2 ( set "ts_set=dct" & goto apply_tweaks_misce )
-if errorlevel 1 ( set "ts_set=act" & goto apply_tweaks_misce )
+if errorlevel 3 ( set "ts_set=omit" & goto capabilities )
+if errorlevel 2 ( set "ts_set=dct" & goto capabilities )
+if errorlevel 1 ( set "ts_set=act" & goto capabilities )
+
+:capabilities
+set "cap_set="
+echo %alert_info%Permite agregar/remover las caracteristicas de windows como por ejemplo impresion, wallpapers, openssh, hello, etc.
+choice /c 12O /n /m "%alert_question% 1:Agregar / 2:Remover / O:Omitir"
+if errorlevel 3 ( set "cap_set=omit" & goto apply_tweaks_misce )
+if errorlevel 2 ( set "cap_set=dct" & goto apply_tweaks_misce )
+if errorlevel 1 ( set "cap_set=act" & goto apply_tweaks_misce )
 
 REM =============================================
 REM APPLY TWEAKS MISCE
@@ -2304,12 +2324,7 @@ REM =============================================
 echo === START MISCE REGKEYS === >> "%log_file%"
 echo %alert_log%Aplicando ajustes adicionales ..
 taskkill /F /IM explorer.exe >nul 2>&1
-REM ============================================= WIN DEFENDER
-   REM AREGAR EXCLUSIONES POR CARPETA Y PROCESOS DE JUEGOS GENERALES
-   REM call :run_ps "Add-MpPreference -ExclusionPath 'C:\Program Files\Epic Games' -ErrorAction SilentlyContinue"
-   REM call :run_ps "Add-MpPreference -ExclusionPath 'C:\Program Files (x86)\Steam' -ErrorAction SilentlyContinue"
-   REM call :run_ps "Add-MpPreference -ExclusionProcess 'C:\Program Files (x86)\Steam\Steam.exe' -ErrorAction SilentlyContinue"
-   REM call :run_ps "Add-MpPreference -ExclusionProcess 'C:\Program Files\Epic Games\Launcher\Engine\Binaries\Win64\EpicGamesLauncher.exe' -ErrorAction SilentlyContinue"
+
 REM WIN DEFENDER QUESTIONS
 if /i "%wd_set%"=="dct" (
    echo === LIMIT WINDOWS DEFENDER === >> "%log_file%"
@@ -2706,7 +2721,58 @@ if /i "%ts_set%"=="act" (
    echo %alert_log%Task scheduler omitido.
    echo === TASK SCHEDULER OMITTED === >> "%log_file%"
 )
-REM ============================================= END WIN DEFENDER
+   
+REM CAPABILITIES/FEATURES QUESTIONS
+if /i "%cap_set%"=="act" (
+   echo === ACTIVE CAPABILITIES === >> "%log_file%"
+   echo %alert_log%Agregando Capabilities/features..
+
+   call :run_ps "Add-WindowsCapability -Online -Name 'Print.Fax.Scan~~~~0.0.1.0'"
+   call :run_ps "Add-WindowsCapability -Online -Name 'Print.Management.Console~~~~0.0.1.0'"
+   call :run_ps "Enable-WindowsOptionalFeature -Online -FeatureName Printing-PrintToPDFServices-Features -NoRestart"
+   call :run_ps "Enable-WindowsOptionalFeature -Online -FeatureName Printing-Foundation-Features -NoRestart"
+   call :run_ps "Add-WindowsCapability -Online -Name 'Microsoft.Wallpapers.Extended~~~~0.0.1.0'"
+   call :run_ps "Add-WindowsCapability -Online -Name 'OpenSSH.Client~~~~0.0.1.0'"
+   call :run_ps "Add-WindowsCapability -Online -Name 'App.StepsRecorder~~~~0.0.1.0'"
+   call :run_ps "Add-WindowsCapability -Online -Name 'Browser.InternetExplorer~~~~0.0.11.0'"
+   call :run_ps "Add-WindowsCapability -Online -Name 'Hello.Face.20134~~~~0.0.1.0'"
+   call :run_ps "Add-WindowsCapability -Online -Name 'MathRecognizer~~~~0.0.1.0'"
+   call :run_ps "Enable-WindowsOptionalFeature -Online -FeatureName WorkFolders-Client -NoRestart"
+
+   echo %alert_success%Capabilities/features agregadas.
+   echo === END ACTIVE CAPABILITIES === >> "%log_file%"
+
+) else if /i "%cap_set%"=="dct" (
+   echo === REMOVE CAPABILITIES === >> "%log_file%"
+   echo %alert_log%Desactivando Capabilities/features..
+
+   REM WIN CAPABILITIES + WIN FEATURES
+   call :run_ps "Remove-WindowsCapability -Online -Name 'Print.Fax.Scan~~~~0.0.1.0'"
+   call :run_ps "Remove-WindowsCapability -Online -Name 'Print.Management.Console~~~~0.0.1.0'"
+   call :run_ps "Disable-WindowsOptionalFeature -Online -FeatureName Printing-PrintToPDFServices-Features -NoRestart"
+   call :run_ps "Disable-WindowsOptionalFeature -Online -FeatureName Printing-Foundation-Features -NoRestart"
+   REM CONTENIDO DE TEMA AMPLIADO (win11 22H2+)
+   call :run_ps "Remove-WindowsCapability -Online -Name 'Microsoft.Wallpapers.Extended~~~~0.0.1.0'"
+   REM OPENSSH
+   call :run_ps "Remove-WindowsCapability -Online -Name 'OpenSSH.Client~~~~0.0.1.0'"
+   REM GRABACIONES DE ACCIONES DE USUARIO
+   call :run_ps "Remove-WindowsCapability -Online -Name 'App.StepsRecorder~~~~0.0.1.0'"
+   REM MODO DE INTERNET EXPLORER
+   call :run_ps "Remove-WindowsCapability -Online -Name 'Browser.InternetExplorer~~~~0.0.11.0'"
+   REM WINDOWS HELLO
+   call :run_ps "Remove-WindowsCapability -Online -Name 'Hello.Face.20134~~~~0.0.1.0'"
+   REM RECONOCEDOR MATEMATICO
+   call :run_ps "Remove-WindowsCapability -Online -Name 'MathRecognizer~~~~0.0.1.0'"
+   REM SINC. CARPETAS DE TRABAJO
+   call :run_ps "Disable-WindowsOptionalFeature -Online -FeatureName WorkFolders-Client -NoRestart"
+
+   echo %alert_success%Capabilities/features quitadas.
+   echo === END REMOVE CAPABILITIES === >> "%log_file%"
+
+) else if /i "%cap_set%"=="omit" (
+   echo %alert_log%Capabilities/features omitido.
+   echo === CAPABILITIES OMITTED === >> "%log_file%"
+)
    start "" explorer.exe >nul 2>&1
    echo %alert_log%Ajustes adicionales completados.
    echo %alert_success%Todos los ajustes se han configurado. Puede revisar logs.
