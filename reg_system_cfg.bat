@@ -2309,7 +2309,7 @@ if errorlevel 1 ( set "wd_set=act" & goto bitlocker_module )
 
 :bitlocker_module
 set "bit_set="
-echo %alert_info%Pertenece al algoritmo de encriptacion del disco.
+echo %alert_info%BitLocker es la funcion de seguridad de Windows que protege el sistema operativo encriptandolo.
 choice /c 12O /n /m "%alert_question% 1:Activar BitLocker / 2:Desactivar BitLocker / O:Omitir"
 if errorlevel 3 ( set "bit_set=omit" & goto darkmode_module )
 if errorlevel 2 ( set "bit_set=dct" & goto darkmode_module )
@@ -2325,7 +2325,7 @@ if errorlevel 1 ( set "dk_set=act" & goto taskscheduler_module )
 
 :taskscheduler_module
 set "ts_set="
-echo %alert_warning%Desactivar el programador de tareas puede dar algunos inconvenientes.
+echo %alert_warning%Desactivar el programador puede dar algunos inconvenientes ya que no se ejecutaran tareas programadas.
 choice /c 12O /n /m "%alert_question% 1:Activar Task Scheduler / 2:Desactivar Task Scheduler / O:Omitir"
 if errorlevel 3 ( set "ts_set=omit" & goto capabilities_module )
 if errorlevel 2 ( set "ts_set=dct" & goto capabilities_module )
@@ -2349,7 +2349,7 @@ if errorlevel 1 ( set "bt_set=act" & goto notifications_module )
 
 :notifications_module
 set "noti_set="
-echo %alert_info%Puede desactivar las notificaciones del sistema si desea cero interrupciones.
+echo %alert_info%Puede desactivar el centro y las notificaciones del sistema si desea.
 choice /c 12O /n /m "%alert_question% 1:Activar / 2:Desactivar / O:Omitir"
 if errorlevel 3 ( set "noti_set=omit" & goto apply_tweaks_misce )
 if errorlevel 2 ( set "noti_set=dct" & goto apply_tweaks_misce )
@@ -2488,22 +2488,7 @@ if /i "%wd_set%"=="dct" (
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Run" "SecurityHealth"
 
    REM SERVICIOS RELACIONADOS
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\WdNisSvc" "Start" "REG_DWORD" "4"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\WdNisDrv" "Start" "REG_DWORD" "4"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\WinDefend" "Start" "REG_DWORD" "4"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\SecurityHealthService" "Start" "REG_DWORD" "4"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\WaaSMedicSvc" "Start" "REG_DWORD" "4"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\MDCoreSvc" "Start" "REG_DWORD" "4"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\webthreatdefusersvc" "Start" "REG_DWORD" "4"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\webthreatdefsvc" "Start" "REG_DWORD" "4"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\wscsvc" "Start" "REG_DWORD" "4"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\hpatchmon" "Start" "REG_DWORD" "4"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\SgrmAgent" "Start" "REG_DWORD" "4"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\SgrmBroker" "Start" "REG_DWORD" "4"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\MsSecCore" "Start" "REG_DWORD" "4"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\PlutonQCService" "Start" "REG_DWORD" "4"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\PlutonHeci" "Start" "REG_DWORD" "4"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\PlutonHsp2" "Start" "REG_DWORD" "4"
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'WinDefend','WdNisSvc','WdNisDrv','SecurityHealthService','WaaSMedicSvc','MDCoreSvc','webthreatdefusersvc','webthreatdefusersvc_*','webthreatdefsvc','wscsvc','hpatchmon','SgrmAgent','SgrmBroker','MsSecCore','PlutonQCService','PlutonHeci','PlutonHsp2' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
    REM firewall (WARNING)
    REM call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\mpssvc" "Start" "REG_DWORD" "4"
    REM Controlador de arranque de Antivirus de Microsoft Defender (WARNING)
@@ -2643,22 +2628,7 @@ if /i "%wd_set%"=="dct" (
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Run" "SecurityHealth" "REG_SZ" "%windir%\System32\SecurityHealthSystray.exe"
 
    REM SERVICIOS RELACIONADOS
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\WdNisSvc" "Start" "REG_DWORD" "3"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\WdNisDrv" "Start" "REG_DWORD" "3"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\WinDefend" "Start" "REG_DWORD" "2"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\SecurityHealthService" "Start" "REG_DWORD" "3"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\WaaSMedicSvc" "Start" "REG_DWORD" "3"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\MDCoreSvc" "Start" "REG_DWORD" "2"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\webthreatdefusersvc" "Start" "REG_DWORD" "3"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\webthreatdefsvc" "Start" "REG_DWORD" "3"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\wscsvc" "Start" "REG_DWORD" "3"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\hpatchmon" "Start" "REG_DWORD" "3"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\SgrmAgent" "Start" "REG_DWORD" "3"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\SgrmBroker" "Start" "REG_DWORD" "3"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\MsSecCore" "Start" "REG_DWORD" "0"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\PlutonQCService" "Start" "REG_DWORD" "3"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\PlutonHeci" "Start" "REG_DWORD" "3"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\PlutonHsp2" "Start" "REG_DWORD" "3"
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'WinDefend','WdNisSvc','WdNisDrv','SecurityHealthService','WaaSMedicSvc','MDCoreSvc','webthreatdefusersvc','webthreatdefusersvc_*','webthreatdefsvc','wscsvc','hpatchmon','SgrmAgent','SgrmBroker','MsSecCore','PlutonQCService','PlutonHeci','PlutonHsp2' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
    REM firewall (WARNING)
    REM call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\mpssvc" "Start" "REG_DWORD" "2"
    REM Controlador de arranque de Antivirus de Microsoft Defender (WARNING)
@@ -2696,8 +2666,8 @@ if /i "%dk_set%"=="act" (
    echo === END LIGHT MODE === >> "%log_file%"
 
 ) else if /i "%dk_set%"=="omit" (
-   echo %alert_log%Modo oscuro omitido.
-   echo === DARK MODE OMITTED === >> "%log_file%"
+   echo %alert_log%Estilo visual omitido.
+   echo === SYSTEM VISUAL OMITTED === >> "%log_file%"
 )
 
 REM BITLOCKER ACTIONS
@@ -2835,9 +2805,9 @@ if /i "%cap_set%"=="act" (
    echo === CAPABILITIES OMITTED === >> "%log_file%"
 )
 
-REM BLUETHOOTH ACTIONS
+REM BLUETOOTH ACTIONS
 if /i "%bt_set%"=="act" (
-   echo === ACTIVE BLUETHOOTH === >> "%log_file%"
+   echo === ACTIVE BLUETOOTH === >> "%log_file%"
    echo %alert_log%Activando Bluetooth..
 
    call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'bthserv','BluetoothUserService','BluetoothUserService_*','DevicesFlowUserSvc','DevicesFlowUserSvc_*','BTHUSB','BTHPORT','BTHMODEM','BthMini','BthLEEnum','BthHFEnum','BthEnum','BthAvctpSvc','BthA2dp','BTAGService','Microsoft_Bluetooth_AvrcpTransport' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
@@ -2845,10 +2815,10 @@ if /i "%bt_set%"=="act" (
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\bluetoothSync" "Value" "REG_SZ" "Allow"
 
    echo %alert_success%Bluetooth configurado.
-   echo === END ACTIVE BLUETHOOTH === >> "%log_file%"
+   echo === END ACTIVE BLUETOOTH === >> "%log_file%"
 
 ) else if /i "%bt_set%"=="dct" (
-   echo === DESACTIVATE BLUETHOOTH === >> "%log_file%"
+   echo === DESACTIVATE BLUETOOTH === >> "%log_file%"
    echo %alert_log%Desactivando Bluetooth..
 
    call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'bthserv','BluetoothUserService','BluetoothUserService_*','DevicesFlowUserSvc','DevicesFlowUserSvc_*','BTHUSB','BTHPORT','BTHMODEM','BthMini','BthLEEnum','BthHFEnum','BthEnum','BthAvctpSvc','BthA2dp','BTAGService','Microsoft_Bluetooth_AvrcpTransport' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
@@ -2856,11 +2826,11 @@ if /i "%bt_set%"=="act" (
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\bluetoothSync" "Value" "REG_SZ" "Deny"
 
    echo %alert_success%Bluetooth configurado.
-   echo === END DESACTIVATE BLUETHOOTH === >> "%log_file%"
+   echo === END DESACTIVATE BLUETOOTH === >> "%log_file%"
 
 ) else if /i "%bt_set%"=="omit" (
    echo %alert_log%Bluetooth omitido.
-   echo === BLUETHOOTH OMITTED === >> "%log_file%"
+   echo === BLUETOOTH OMITTED === >> "%log_file%"
 )
 
 REM NOTIFICATION ACTIONS
