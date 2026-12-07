@@ -106,7 +106,7 @@ if errorlevel 1 goto opcion_1
  set "MouseHoverTime=200"
  set "ActiveWindowTracking=0"
  set "DataQueueSize=18"
- set "PrintScreenKeyForSnippingEnabled=0"
+ REM set "PrintScreenKeyForSnippingEnabled=0"
  set "WppRecorder=0"
  set "PointerShadow=0"
    echo %alert_info%Recomendado para Win10, si selecciona NO se usara la curva default.
@@ -151,7 +151,7 @@ if errorlevel 1 goto opcion_1
  set "DoubleClickSpeed=500"
  set "ActiveWindowTracking=0"
  set "DataQueueSize=100"
- set "PrintScreenKeyForSnippingEnabled=1"
+ REM set "PrintScreenKeyForSnippingEnabled=1"
  set "WppRecorder=1"
  set "WinSounds=.Default"
  set "Beep=yes"
@@ -199,7 +199,7 @@ REM Mouse and keyboard buffer sizes credits (https://sites.google.com/view/melod
    REM AJUSTES TECLADO
    call :reg_add_log "HKEY_CURRENT_USER\Control Panel\Keyboard" "KeyboardDelay" "REG_SZ" "%KeyboardDelay%"
    call :reg_add_log "HKEY_CURRENT_USER\Control Panel\Keyboard" "KeyboardSpeed" "REG_SZ" "%KeyboardSpeed%"
-   call :reg_add_log "HKEY_CURRENT_USER\Control Panel\Keyboard" "PrintScreenKeyForSnippingEnabled" "REG_DWORD" "%PrintScreenKeyForSnippingEnabled%"
+   REM call :reg_add_log "HKEY_CURRENT_USER\Control Panel\Keyboard" "PrintScreenKeyForSnippingEnabled" "REG_DWORD" "%PrintScreenKeyForSnippingEnabled%"
    REM cantidad de eventos que pueden ser almacenados en la cola del controlador del teclado (tweak=16/more, defalut=100)
    call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\kbdclass\Parameters" "KeyboardDataQueueSize" "REG_DWORD" "%DataQueueSize%"
 
