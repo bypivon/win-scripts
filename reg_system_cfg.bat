@@ -178,6 +178,7 @@ REM ============================================= SYSTEM GRAL
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy" "LetAppsSyncWithDevices" "REG_DWORD" "2"
    REM Permitir que las aplicaciones de Windows tengan acceso a los contactos
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy" "LetAppsAccessContacts" "REG_DWORD" "2"
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'PimIndexMaintenanceSvc','PimIndexMaintenanceSvc_*' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
    REM Permitir que las aplicaciones de Windows tengan acceso a los movimientos del usuario mientras se ejecutan en segundo plano
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy" "LetAppsAccessBackgroundSpatialPerception" "REG_DWORD" "2"
    call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\perceptionsimulation" "Start" "REG_DWORD" "4"
@@ -491,10 +492,7 @@ REM ============================================= SYSTEM GRAL
    REM call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings" /v "PauseQualityUpdatesStartTime" /t REG_SZ /d " " /f
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings" "PauseUpdatesExpiryTime" "REG_SZ" "2999-10-11T00:32:47Z"
    REM call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings" /v "PauseUpdatesStartTime" /t REG_SZ /d " " /f
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\wuauserv" "Start" "REG_DWORD" "4"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\UsoSvc" "Start" "REG_DWORD" "4"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\wisvc" "Start" "REG_DWORD" "4"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\RetailDemo" "Start" "REG_DWORD" "4"
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'wuauserv','UsoSvc','wisvc','RetailDemo' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 
    REM INFRAESTRUCTURA DESCUBRIMIENTO DE REDES (COMPARTIR EN RED LOCAL) Function Discovery Resource Publication - Function Discovery Provider Host - SSDP Discovery - UPnP Device Host
    call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'FDResPub','fdPHost','SSDPSRV','upnphost' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
@@ -1426,6 +1424,7 @@ REM =============================================
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy" "LetAppsSyncWithDevices"
    REM Permitir que las aplicaciones de Windows tengan acceso a los contactos
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy" "LetAppsAccessContacts"
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'PimIndexMaintenanceSvc','PimIndexMaintenanceSvc_*' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
    REM Permitir que las aplicaciones de Windows tengan acceso a los movimientos del usuario mientras se ejecutan en segundo plano
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy" "LetAppsAccessBackgroundSpatialPerception"
    call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\perceptionsimulation" "Start" "REG_DWORD" "3"
@@ -1706,11 +1705,8 @@ REM =============================================
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" "SetAllowOptionalContent"
    REM No incluyas controladores con las actualizaciones de Windows
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" "ExcludeWUDriversInQualityUpdate"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\wuauserv" "Start" "REG_DWORD" "3"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\UsoSvc" "Start" "REG_DWORD" "3"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\wisvc" "Start" "REG_DWORD" "3"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\RetailDemo" "Start" "REG_DWORD" "3"
-   
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'wuauserv','UsoSvc','wisvc','RetailDemo' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+
    REM INFRAESTRUCTURA DESCUBRIMIENTO DE REDES (COMPARTIR EN RED LOCAL) Function Discovery Resource Publication - Function Discovery Provider Host - SSDP Discovery - UPnP Device Host
    call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'FDResPub','fdPHost','SSDPSRV','upnphost' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 
@@ -2625,7 +2621,7 @@ if /i "%wd_set%"=="dct" (
    call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\CI\Config" "VulnerableDriverBlocklistEnable" "REG_DWORD" "1"
    REM Ocultar Systray de seguridad de Windows
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows Defender Security Center\Systray" "HideSystray"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Run" "SecurityHealth" "REG_SZ" "%windir%\System32\SecurityHealthSystray.exe"
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Run" "SecurityHealth" "REG_EXPAND_SZ" "%windir%\System32\SecurityHealthSystray.exe"
 
    REM SERVICIOS RELACIONADOS
    call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'WinDefend','WdNisSvc','WdNisDrv','SecurityHealthService','WaaSMedicSvc','MDCoreSvc','webthreatdefusersvc','webthreatdefusersvc_*','webthreatdefsvc','wscsvc','hpatchmon','SgrmAgent','SgrmBroker','MsSecCore','PlutonQCService','PlutonHeci','PlutonHsp2' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
