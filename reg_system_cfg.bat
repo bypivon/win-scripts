@@ -1158,6 +1158,13 @@ if /i "%os_ver%"=="10" (
    call :reg_del_log "HKEY_CURRENT_USER\Software\Microsoft\DirectX\UserGpuPreferences" "DirectXUserGlobalSettings"
    REM GAME MODE
    call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\GameBar" "AutoGameModeEnabled" "REG_DWORD" "0"
+   REM GAME BAR
+   call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\GameBar" "UseNexusForGameBarEnabled" "REG_DWORD" "0"
+   call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\GameBar" "GamepadNexusChordEnabled" "REG_DWORD" "0"
+   REM Grabacion y difusion de juegos (Win10/11)
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\GameDVR" "AllowGameDVR" "REG_DWORD" "0"
+   REM SERVICIO de grabación y transmisión de Xbox Game Bar
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'BcastDVRUserService','BcastDVRUserService_*' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 
    REM MAS RAM*
    REM Utiliza el almacenamiento grande en cache de la memoria del sistema para mejorar microstuttering (old-maybe w10)
@@ -1216,6 +1223,8 @@ if /i "%os_ver%"=="10" (
    REM GAME BAR
    call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\GameBar" "UseNexusForGameBarEnabled" "REG_DWORD" "0"
    call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\GameBar" "GamepadNexusChordEnabled" "REG_DWORD" "0"
+   REM Grabacion y difusion de juegos (Win10/11)
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\GameDVR" "AllowGameDVR" "REG_DWORD" "0"
    REM SERVICIO de grabación y transmisión de Xbox Game Bar
    call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'BcastDVRUserService','BcastDVRUserService_*' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 
@@ -1368,6 +1377,8 @@ REM =============================================
    REM GAME BAR
    call :reg_del_log "HKEY_CURRENT_USER\Software\Microsoft\GameBar" "UseNexusForGameBarEnabled"
    call :reg_del_log "HKEY_CURRENT_USER\Software\Microsoft\GameBar" "GamepadNexusChordEnabled"
+   REM Grabacion y difusion de juegos (Win10/11)
+   call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\GameDVR" "AllowGameDVR"
    REM SERVICIO de grabación y transmisión de Xbox Game Bar
    call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'BcastDVRUserService','BcastDVRUserService_*' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 
