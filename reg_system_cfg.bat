@@ -498,6 +498,12 @@ REM ============================================= SYSTEM GRAL
    REM INFRAESTRUCTURA DESCUBRIMIENTO DE REDES (COMPARTIR EN RED LOCAL) Function Discovery Resource Publication - Function Discovery Provider Host - SSDP Discovery - UPnP Device Host - Windows Media Player Network Sharing Service
    call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'FDResPub','fdPHost','SSDPSRV','upnphost','WMPNetworkSvc' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 
+   REM ARCHIVOS SIN CONEXION
+   REM Configuracion de equipo > plantillas administrativas > Red > Archivos sin conexion > Permitir o denegar el uso de la característica Archivos sin conexión
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\NetCache" "Enabled" "REG_DWORD" "0"
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\CSC" "Start" "REG_DWORD" "4"
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\CscService" "Start" "REG_DWORD" "4"
+
    REM SMB
    call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'LanmanWorkstation','LanmanServer','PeerDistSvc','Netlogon' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
    
@@ -1727,6 +1733,12 @@ REM =============================================
    REM INFRAESTRUCTURA DESCUBRIMIENTO DE REDES (COMPARTIR EN RED LOCAL) Function Discovery Resource Publication - Function Discovery Provider Host - SSDP Discovery - UPnP Device Host
    call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'FDResPub','fdPHost','SSDPSRV','upnphost','WMPNetworkSvc' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 
+   REM ARCHIVOS SIN CONEXION
+   REM Configuracion de equipo > plantillas administrativas > Red > Archivos sin conexion > Permitir o denegar el uso de la característica Archivos sin conexión
+   call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\NetCache" "Enabled"
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\CSC" "Start" "REG_DWORD" "1"
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\CscService" "Start" "REG_DWORD" "3"
+
    REM SMB
    call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'LanmanWorkstation','LanmanServer','PeerDistSvc','Netlogon' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 
@@ -2825,7 +2837,7 @@ REM BLUETOOTH ACTIONS
 if /i "%bt_set%"=="act" (
    echo === ACTIVE BLUETOOTH === >> "%log_file%"
    echo %alert_log%Activando Bluetooth..
-
+   REM DeviceAssociationService - DeviceAssociationBrokerSvc - DevicePickerUserSvc - DevicesFlowUserSvc - DevQueryBroker
    call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'bthserv','BluetoothUserService','BluetoothUserService_*','DevicesFlowUserSvc','DevicesFlowUserSvc_*','BTHUSB','BTHPORT','BTHMODEM','BthMini','BthLEEnum','BthHFEnum','BthEnum','BthAvctpSvc','BthA2dp','BTAGService','Microsoft_Bluetooth_AvrcpTransport' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\bluetooth" "Value" "REG_SZ" "Allow"
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\bluetoothSync" "Value" "REG_SZ" "Allow"
