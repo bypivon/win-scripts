@@ -290,6 +290,7 @@ REM ============================================= SYSTEM GRAL
    call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\dam" "Start" "REG_DWORD" "1"
    REM SVC GraphicsPerfSvc (PUEDE GENERAR STUTTERING)
    call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\GraphicsPerfSvc" "Start" "REG_DWORD" "4"
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\PerfHost" "Start" "REG_DWORD" "4"
 
    REM PRIORIDAD REAL-TIME REAL PARA SERVICIOS IMPORTANTES DEL SISTEMA
    REM Use realtime priority for csrss.exe. (@melodytheneko)
@@ -492,10 +493,10 @@ REM ============================================= SYSTEM GRAL
    REM call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings" /v "PauseQualityUpdatesStartTime" /t REG_SZ /d " " /f
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings" "PauseUpdatesExpiryTime" "REG_SZ" "2999-10-11T00:32:47Z"
    REM call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings" /v "PauseUpdatesStartTime" /t REG_SZ /d " " /f
-   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'wuauserv','wuappupsvc','UsoSvc','wisvc','RetailDemo' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'wuauserv','wuappupsvc','UsoSvc','wisvc','RetailDemo','BITS' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 
-   REM INFRAESTRUCTURA DESCUBRIMIENTO DE REDES (COMPARTIR EN RED LOCAL) Function Discovery Resource Publication - Function Discovery Provider Host - SSDP Discovery - UPnP Device Host
-   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'FDResPub','fdPHost','SSDPSRV','upnphost' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+   REM INFRAESTRUCTURA DESCUBRIMIENTO DE REDES (COMPARTIR EN RED LOCAL) Function Discovery Resource Publication - Function Discovery Provider Host - SSDP Discovery - UPnP Device Host - Windows Media Player Network Sharing Service
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'FDResPub','fdPHost','SSDPSRV','upnphost','WMPNetworkSvc' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 
    REM SMB
    call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'LanmanWorkstation','LanmanServer','PeerDistSvc' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
@@ -729,7 +730,7 @@ REM ============================================= TELEMETRY
 
    REM COMPATIBILIDAD DE APLICACIONES (Win7+)
    REM Servicio de inventario y compatibilidad de proveedores 
-   REM call :reg_add_log "HKEY_LOCAL_MACHINE\System\CurrentControlSet\Services\InventorySvc" "Start" "REG_DWORD" "4"
+   call :reg_add_log "HKEY_LOCAL_MACHINE\System\CurrentControlSet\Services\InventorySvc" "Start" "REG_DWORD" "4"
    REM configuracion de equipo > plantillas administrativas > componentes de windows > Compatibilidad de aplicaciones
    REM Desactivar la telemetria de aplicaciones
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppCompat" "AITEnable" "REG_DWORD" "0"
@@ -1215,6 +1216,8 @@ if /i "%os_ver%"=="10" (
    REM GAME BAR
    call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\GameBar" "UseNexusForGameBarEnabled" "REG_DWORD" "0"
    call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\GameBar" "GamepadNexusChordEnabled" "REG_DWORD" "0"
+   REM SERVICIO de grabación y transmisión de Xbox Game Bar
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'BcastDVRUserService','BcastDVRUserService_*' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 
    REM RECALL (Como mínimo, Windows 11 Pro, Enterprise o Education con el Espacio aislado de Windows)
    call :run_ps "Disable-WindowsOptionalFeature -Online -FeatureName Recall -NoRestart"
@@ -1365,6 +1368,8 @@ REM =============================================
    REM GAME BAR
    call :reg_del_log "HKEY_CURRENT_USER\Software\Microsoft\GameBar" "UseNexusForGameBarEnabled"
    call :reg_del_log "HKEY_CURRENT_USER\Software\Microsoft\GameBar" "GamepadNexusChordEnabled"
+   REM SERVICIO de grabación y transmisión de Xbox Game Bar
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'BcastDVRUserService','BcastDVRUserService_*' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 
    REM PRIVACIDAD DE LA APLICACION (Se requiere al menos Windows Server 2016 o Windows 10)
    REM configuracion de equipo > plantillas administrativas > componentes de windows > Privacidad de la aplicacion
@@ -1533,6 +1538,7 @@ REM =============================================
    REM call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\bam" "Start" "REG_DWORD" "1"
    REM call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\dam" "Start" "REG_DWORD" "1"
    call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\GraphicsPerfSvc" "Start" "REG_DWORD" "3"
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\PerfHost" "Start" "REG_DWORD" "3"
 
    REM PRIORIDAD PARA SERVICIOS IMPORTANTES DEL SISTEMA
    REM call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\csrss.exe\PerfOptions" "CpuPriorityClass"
@@ -1705,10 +1711,10 @@ REM =============================================
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" "SetAllowOptionalContent"
    REM No incluyas controladores con las actualizaciones de Windows
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" "ExcludeWUDriversInQualityUpdate"
-   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'wuauserv','wuappupsvc','UsoSvc','wisvc','RetailDemo' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'wuauserv','wuappupsvc','UsoSvc','wisvc','RetailDemo','BITS' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 
    REM INFRAESTRUCTURA DESCUBRIMIENTO DE REDES (COMPARTIR EN RED LOCAL) Function Discovery Resource Publication - Function Discovery Provider Host - SSDP Discovery - UPnP Device Host
-   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'FDResPub','fdPHost','SSDPSRV','upnphost' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'FDResPub','fdPHost','SSDPSRV','upnphost','WMPNetworkSvc' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 
    REM SMB
    call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'LanmanWorkstation','LanmanServer','PeerDistSvc' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
@@ -1946,7 +1952,7 @@ REM ============================================= TELEMETRY
 
    REM COMPATIBILIDAD DE APLICACIONES (Win7+)
    REM Servicio de inventario y compatibilidad de proveedores 
-   REM call :reg_add_log "HKEY_LOCAL_MACHINE\System\CurrentControlSet\Services\InventorySvc" "Start" "REG_DWORD" "3"
+   call :reg_add_log "HKEY_LOCAL_MACHINE\System\CurrentControlSet\Services\InventorySvc" "Start" "REG_DWORD" "3"
    REM configuracion de equipo > plantillas administrativas > componentes de windows > Compatibilidad de aplicaciones
    REM Desactivar la telemetria de aplicaciones
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppCompat" "AITEnable"
@@ -2670,14 +2676,15 @@ REM BITLOCKER ACTIONS
 if /i "%bit_set%"=="act" (
    echo === ACTIVE BITLOCKER === >> "%log_file%"
    echo %alert_log%Activando BitLocker..
-   
+
    REM BITLOCKER
    call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\BitLocker" "PreventDeviceEncryption" "REG_DWORD" "0"
    REM No permitir el cifrado en todos los volúmenes NTFS
    call :reg_del_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Policies" "NtfsDisableEncryption"
    REM SVC
    call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\BDESVC" "Start" "REG_DWORD" "3"
-
+   REM EFS
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\EFS" "Start" "REG_DWORD" "3"
    echo %alert_success%BitLocker configurado.
    echo === END ACTIVE BITLOCKER === >> "%log_file%"
 
@@ -2691,6 +2698,8 @@ if /i "%bit_set%"=="act" (
    call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Policies" "NtfsDisableEncryption" "REG_DWORD" "1"
    REM SVC
    call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\BDESVC" "Start" "REG_DWORD" "4"
+   REM EFS
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\EFS" "Start" "REG_DWORD" "4"
 
    echo %alert_success%BitLocker configurado.
    echo === END DESACTIVATE BITLOCKER === >> "%log_file%"
