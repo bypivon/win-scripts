@@ -38,7 +38,8 @@
 
 ## All sources:
 - https://learn.microsoft.com/es-es/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services
-- https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/soft-real-time/soft-real-time-device 
+- https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/soft-real-time/soft-real-time-device
+- https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-configuration-service-provider#policy-areas
 - https://learn.microsoft.com/en-us/windows/win32/procthread/multimedia-class-scheduler-service
 - https://learn.microsoft.com/en-us/answers/questions/4134946/what-is-sysmain-and-why-does-it-sometimes-use-a-bu
 - https://learn.microsoft.com/es-es/powershell/module/mmagent/enable-mmagent?view=windowsserver2022-ps#description
