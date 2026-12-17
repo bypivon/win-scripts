@@ -279,7 +279,7 @@ REM ============================================= SYSTEM GRAL
    REM reg add "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\wiFiDirect" /v "Value" /t REG_SZ /d "Deny" /f
 
    REM MMCSS + GRAPHICS SVC (SUELE GENERAR STUTTER O PROBLEMAS DE AUDIO) https://learn.microsoft.com/en-us/windows/win32/procthread/multimedia-class-scheduler-service
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile" "SystemResponsiveness" "REG_DWORD" "0"
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile" "SystemResponsiveness" "REG_DWORD" "10"
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile" "NetworkThrottlingIndex" "REG_DWORD" "0"
    REM POSSIBLE Priority VALUES 1-8
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games" "Priority" "REG_DWORD" "6"
@@ -462,38 +462,6 @@ REM ============================================= SYSTEM GRAL
    REM reg add "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\OneDrive" /v "DisableMeteredNetworkFileSync" /t REG_DWORD /d "0" /f >nul 2>&1
    REM Impedir que se está generando el tráfico de red hasta que el usuario inicia sesión en OneDrive OneDrive
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\OneDrive" "PreventNetworkTrafficPreUserSignIn" "REG_DWORD" "1"
-
-   REM WINDOWS UPDATE (LIMITAR / NO DESHABILITAR)
-   REM configuracion de equipo > plantillas administrativas > componentes de windows > Windows update > administrar la experiencia de usuario final
-   REM Configurar Actualizaciones automaticas
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU" "NoAutoUpdate" "REG_DWORD" "1"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\WindowsStore\WindowsUpdate" "AutoDownload" "REG_DWORD" "5"
-   REM Permitir la descarga automatica de actualizaciones sobre conexiones de uso medido
-   REM call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" "AllowAutoWindowsUpdateDownloadOverMeteredNetwork" "REG_DWORD" "0"
-   REM configuracion de equipo > plantillas administrativas > componentes de windows > Windows update > administrar las actualizaciones ofrecidas desde windows update 
-   REM Administrar preliminares
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" "ManagePreviewBuildsPolicyValue" "REG_DWORD" "1"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\PreviewBuilds" "AllowBuildPreview" "REG_DWORD" "0"
-   REM Habilitar actualizaciones opcionales
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" "SetAllowOptionalContent" "REG_DWORD" "0"
-   REM No incluyas controladores con las actualizaciones de Windows
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" "ExcludeWUDriversInQualityUpdate" "REG_DWORD" "1"
-
-   REM Puedes desactivar Windows Update al establecer las siguientes entradas del Registro (Microsoft site)
-   REM reg add "HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\WindowsUpdate" /v "DoNotConnectToWindowsUpdateInternetLocations" /t REG_DWORD /d "1" /f
-   REM reg add "HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\WindowsUpdate" /v "DisableWindowsUpdateAccess" /t REG_DWORD /d "1" /f
-   REM reg add "HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\WindowsUpdate" /v "WUServer" /t REG_SZ /d " " /f
-   REM reg add "HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\WindowsUpdate" /v "WUStatusServer" /t REG_SZ /d " " /f
-   REM reg add "HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\WindowsUpdate" /v "UpdateServiceUrlAlternate" /t REG_SZ /d " " /f
-   REM reg add "HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\WindowsUpdate\AU" /v "UseWUServer" /t REG_DWORD /d "1" /f
-   REM TIEMPO DE PAUSA PARA LAS ACTUALIZACIONES (EXTENDEMOS FECHA)
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings" "PauseFeatureUpdatesEndTime" "REG_SZ" "2999-10-11T00:32:47Z"
-   REM call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings" /v "PauseFeatureUpdatesStartTime" /t REG_SZ /d " " /f
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings" "PauseQualityUpdatesEndTime" "REG_SZ" "2999-10-11T00:32:47Z"
-   REM call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings" /v "PauseQualityUpdatesStartTime" /t REG_SZ /d " " /f
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings" "PauseUpdatesExpiryTime" "REG_SZ" "2999-10-11T00:32:47Z"
-   REM call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings" /v "PauseUpdatesStartTime" /t REG_SZ /d " " /f
-   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'wuauserv','wuappupsvc','UsoSvc','wisvc','RetailDemo','BITS' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 
    REM INFRAESTRUCTURA DESCUBRIMIENTO DE REDES (COMPARTIR EN RED LOCAL) Function Discovery Resource Publication - Function Discovery Provider Host - SSDP Discovery - UPnP Device Host - Windows Media Player Network Sharing Service
    call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'FDResPub','fdPHost','SSDPSRV','upnphost','WMPNetworkSvc' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
@@ -1713,23 +1681,6 @@ REM =============================================
    REM Impedir que se está generando el tráfico de red hasta que el usuario inicia sesión en OneDrive OneDrive
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\OneDrive" "PreventNetworkTrafficPreUserSignIn"
 
-   REM WINDOWS UPDATE (LIMITAR / NO DESHABILITAR)
-   REM configuracion de equipo > plantillas administrativas > componentes de windows > Windows update > administrar la experiencia de usuario final
-   REM Configurar Actualizaciones automaticas
-   call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU" "NoAutoUpdate"
-   call :reg_del_log "HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\WindowsStore\WindowsUpdate" "AutoDownload"
-   REM Permitir la descarga automatica de actualizaciones sobre conexiones de uso medido
-   REM call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" "AllowAutoWindowsUpdateDownloadOverMeteredNetwork"
-   REM configuracion de equipo > plantillas administrativas > componentes de windows > Windows update > administrar las actualizaciones ofrecidas desde windows update 
-   REM Administrar preliminares
-   call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" "ManagePreviewBuildsPolicyValue"
-   call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\PreviewBuilds" "AllowBuildPreview"
-   REM Habilitar actualizaciones opcionales
-   call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" "SetAllowOptionalContent"
-   REM No incluyas controladores con las actualizaciones de Windows
-   call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" "ExcludeWUDriversInQualityUpdate"
-   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'wuauserv','wuappupsvc','UsoSvc','wisvc','RetailDemo','BITS' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
-
    REM INFRAESTRUCTURA DESCUBRIMIENTO DE REDES (COMPARTIR EN RED LOCAL) Function Discovery Resource Publication - Function Discovery Provider Host - SSDP Discovery - UPnP Device Host
    call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'FDResPub','fdPHost','SSDPSRV','upnphost','WMPNetworkSvc' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 
@@ -2328,9 +2279,18 @@ REM ============================================= END RESET REGKEYS
 set "wd_set="
 echo %alert_warning%Desactivar Windows Defender hara que pierda seguridad, siga con precaucion.
 choice /c 12O /n /m "%alert_question% 1:Activar AV / 2:Limitar/deshabilitar AV / O:Omitir"
-if errorlevel 3 ( set "wd_set=omit" & goto bitlocker_module )
-if errorlevel 2 ( set "wd_set=dct" & goto bitlocker_module )
-if errorlevel 1 ( set "wd_set=act" & goto bitlocker_module )
+if errorlevel 3 ( set "wd_set=omit" & goto winupdate_module )
+if errorlevel 2 ( set "wd_set=dct" & goto winupdate_module )
+if errorlevel 1 ( set "wd_set=act" & goto winupdate_module )
+
+:winupdate_module
+set "wu_set="
+echo %alert_info%Windows Update mantiene el sistema actualizado, pero puede limitarse/deshabilitarse.
+choice /c 123O /n /m "%alert_question% 1:Activar / 2:Pausar Win Update / 3:Deshabilitar Win Update / O:Omitir"
+if errorlevel 4 ( set "wu_set=omit" & goto bitlocker_module )
+if errorlevel 3 ( set "wu_set=dct" & goto bitlocker_module )
+if errorlevel 2 ( set "wu_set=pse" & goto bitlocker_module )
+if errorlevel 1 ( set "wu_set=act" & goto bitlocker_module )
 
 :bitlocker_module
 set "bit_set="
@@ -2522,10 +2482,7 @@ if /i "%wd_set%"=="dct" (
    REM call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\WdFilter" "Start" "REG_DWORD" "4"  
 
    REM TAREAS PROGRAMADAS DE WD
-   call :run_ps "Disable-ScheduledTask -TaskName 'Windows Defender Scheduled Scan' -TaskPath '\Microsoft\Windows\Windows Defender\' -ErrorAction SilentlyContinue"
-   call :run_ps "Disable-ScheduledTask -TaskName 'Windows Defender Verification' -TaskPath '\Microsoft\Windows\Windows Defender\' -ErrorAction SilentlyContinue"
-   call :run_ps "Disable-ScheduledTask -TaskName 'Windows Defender Cleanup' -TaskPath '\Microsoft\Windows\Windows Defender\' -ErrorAction SilentlyContinue"
-   call :run_ps "Disable-ScheduledTask -TaskName 'Windows Defender Cache Maintenance' -TaskPath '\Microsoft\Windows\Windows Defender\' -ErrorAction SilentlyContinue"
+   call :run_ps "Get-ScheduledTask | Where-Object { $_.TaskPath -match '^\\Microsoft\\Windows\\(Windows Defender)\\$' } | Disable-ScheduledTask -ErrorAction SilentlyContinue"
 
    echo %alert_success%Windows defender configurado.
    echo === END LIMIT WINDOWS DEFENDER === >> "%log_file%"
@@ -2693,6 +2650,84 @@ if /i "%dk_set%"=="act" (
 ) else if /i "%dk_set%"=="omit" (
    echo %alert_log%Estilo visual omitido.
    echo === SYSTEM VISUAL OMITTED === >> "%log_file%"
+)
+
+REM WIN UPDATE ACTIONS
+if /i "%wu_set%"=="act" (
+   echo === ACTIVE WINUPDATE === >> "%log_file%"
+   echo %alert_log%Activando Windows Update..
+
+   call :reg_del_log "HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\WindowsUpdate" "DoNotConnectToWindowsUpdateInternetLocations"
+   call :reg_del_log "HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\WindowsUpdate" "DisableWindowsUpdateAccess"
+   call :reg_del_log "HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\WindowsUpdate" "WUServer"
+   call :reg_del_log "HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\WindowsUpdate" "WUStatusServer"
+   call :reg_del_log "HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\WindowsUpdate" "UpdateServiceUrlAlternate"
+   call :reg_del_log "HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\WindowsUpdate\AU" "UseWUServer"
+   call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU" "NoAutoUpdate"
+   call :reg_del_log "HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\WindowsStore\WindowsUpdate" "AutoDownload"
+   call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" "AllowAutoWindowsUpdateDownloadOverMeteredNetwork"
+   call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" "ManagePreviewBuildsPolicyValue"
+   call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\PreviewBuilds" "AllowBuildPreview"
+   call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" "SetAllowOptionalContent"
+   call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" "ExcludeWUDriversInQualityUpdate"
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'wuauserv','wuappupsvc','UsoSvc','wisvc','RetailDemo','BITS' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+
+   echo %alert_success%Windows Update configurado.
+   echo === END ACTIVE WINUPDATE === >> "%log_file%"
+) else if /i "%wu_set%"=="dct" (
+   echo === DESACTIVATE WINUPDATE === >> "%log_file%"
+   echo %alert_log%Desactivando Windows Update..
+
+   REM Puedes desactivar Windows Update al establecer las siguientes entradas del Registro (Microsoft site)
+   call :reg_add_log "HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\WindowsUpdate" "DoNotConnectToWindowsUpdateInternetLocations" "REG_DWORD" "1"
+   call :reg_add_log "HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\WindowsUpdate" "DisableWindowsUpdateAccess" "REG_DWORD" "1"
+   call :reg_add_log "HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\WindowsUpdate" "WUServer" "REG_SZ" " "
+   call :reg_add_log "HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\WindowsUpdate" "WUStatusServer" "REG_SZ" " "
+   call :reg_add_log "HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\WindowsUpdate" "UpdateServiceUrlAlternate" "REG_SZ" " "
+   call :reg_add_log "HKEY_LOCAL_MACHINE\Software\Policies\Microsoft\Windows\WindowsUpdate\AU" "UseWUServer" "REG_DWORD" "1"
+   REM SVCS
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'wuauserv','wuappupsvc','UsoSvc','wisvc','RetailDemo','BITS' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+   REM TAREAS PROGRAMADAS
+   call :run_ps "Get-ScheduledTask | Where-Object { $_.TaskPath -match '^\\Microsoft\\Windows\\(WindowsUpdate|UpdateOrchestrator|WaaSMedic)\\$' } | Disable-ScheduledTask -ErrorAction SilentlyContinue"
+
+   echo %alert_success%Windows Update configurado.
+   echo === END DESACTIVATE WINUPDATE === >> "%log_file%"
+) else if /i "%wu_set%"=="pse" (
+   echo === PAUSE WINUPDATE === >> "%log_file%"
+   echo %alert_log%Pausando Windows Update..
+
+   REM WINDOWS UPDATE (LIMITAR Y PAUSAR / NO DESHABILITAR)
+   REM configuracion de equipo > plantillas administrativas > componentes de windows > Windows update > administrar la experiencia de usuario final
+   REM Configurar Actualizaciones automaticas
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU" "NoAutoUpdate" "REG_DWORD" "1"
+   call :reg_add_log "HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\WindowsStore\WindowsUpdate" "AutoDownload" "REG_DWORD" "5"
+   REM Permitir la descarga automatica de actualizaciones sobre conexiones de uso medido
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" "AllowAutoWindowsUpdateDownloadOverMeteredNetwork" "REG_DWORD" "0"
+   REM configuracion de equipo > plantillas administrativas > componentes de windows > Windows update > administrar las actualizaciones ofrecidas desde windows update 
+   REM Administrar preliminares
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" "ManagePreviewBuildsPolicyValue" "REG_DWORD" "1"
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\PreviewBuilds" "AllowBuildPreview" "REG_DWORD" "0"
+   REM Habilitar actualizaciones opcionales
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" "SetAllowOptionalContent" "REG_DWORD" "0"
+   REM No incluyas controladores con las actualizaciones de Windows
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" "ExcludeWUDriversInQualityUpdate" "REG_DWORD" "1"
+   REM TIEMPO DE PAUSA PARA LAS ACTUALIZACIONES (EXTENDEMOS FECHA)
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings" "PauseFeatureUpdatesEndTime" "REG_SZ" "2999-10-11T00:32:47Z"
+   REM call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings" /v "PauseFeatureUpdatesStartTime" /t REG_SZ /d " " /f
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings" "PauseQualityUpdatesEndTime" "REG_SZ" "2999-10-11T00:32:47Z"
+   REM call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings" /v "PauseQualityUpdatesStartTime" /t REG_SZ /d " " /f
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings" "PauseUpdatesExpiryTime" "REG_SZ" "2999-10-11T00:32:47Z"
+   REM call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings" /v "PauseUpdatesStartTime" /t REG_SZ /d " " /f
+   REM SVCS
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'wuauserv','wuappupsvc','UsoSvc','wisvc','RetailDemo','BITS' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+   REM TAREAS PROGRAMADAS
+   call :run_ps "Get-ScheduledTask | Where-Object { $_.TaskPath -match '^\\Microsoft\\Windows\\(WindowsUpdate|UpdateOrchestrator|WaaSMedic)\\$' } | Disable-ScheduledTask -ErrorAction SilentlyContinue"
+
+   echo %alert_success%Windows Update configurado.
+   echo === END PAUSE WINUPDATE === >> "%log_file%"
+) else if /i "%wu_set%"=="omit" (
+   echo %alert_log%Windows Update omitido.
+   echo === WINUPDATE OMITTED === >> "%log_file%"
 )
 
 REM BITLOCKER ACTIONS
@@ -2965,10 +3000,10 @@ REM =============================================
       echo [!ts!]-[AddModifyKey-ErrorNull] ValueType not defined - %key_path% - %value_name% - %data% >> "%log_file%"
       goto :eof
    )
-   if not defined data (
-      echo [!ts!]-[AddModifyKey-ErrorNull] Data not defined - %key_path% - %value_name% - %value_type% >> "%log_file%"
-      goto :eof
-   )
+   REM if not defined data (
+   REM echo [!ts!]-[AddModifyKey-ErrorNull] Data not defined - %key_path% - %value_name% - %value_type% >> "%log_file%"
+   REM goto :eof
+
    REM ejecutar reg add y capturar salida
    reg add "%key_path%" /v "%value_name%" /t "%value_type%" /d "%data%" /f >nul 2>&1
    if %errorlevel% equ 0 (
