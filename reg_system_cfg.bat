@@ -701,6 +701,8 @@ REM ============================================= TELEMETRY
    call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\InputPersonalization\TrainedDataStore" "HarvestContacts" "REG_DWORD" "0"
    REM RECONOCIMIENTO DE VOZ EN LINEA
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\InputPersonalization" "AllowInputPersonalization" "REG_DWORD" "0"
+   REM EXPERIENCIA DE ESCRITURA PRELUNCH
+   call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\input" "IsInputAppPreloadEnabled" "REG_DWORD" "0"
 
    REM COMPATIBILIDAD DE APLICACIONES (Win7+)
    REM Servicio de inventario y compatibilidad de proveedores 
@@ -1923,6 +1925,8 @@ REM ============================================= TELEMETRY
    call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\InputPersonalization\TrainedDataStore" "HarvestContacts" "REG_DWORD" "1"
    REM RECONOCIMIENTO DE VOZ EN LINEA
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\InputPersonalization" "AllowInputPersonalization"
+   REM EXPERIENCIA DE ESCRITURA PRELUNCH
+   call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\input" "IsInputAppPreloadEnabled" "REG_DWORD" "1"
 
    REM COMPATIBILIDAD DE APLICACIONES (Win7+)
    REM Servicio de inventario y compatibilidad de proveedores 
@@ -2286,7 +2290,7 @@ if errorlevel 1 ( set "wd_set=act" & goto winupdate_module )
 :winupdate_module
 set "wu_set="
 echo %alert_info%Windows Update mantiene el sistema actualizado, pero puede limitarse/deshabilitarse.
-choice /c 123O /n /m "%alert_question% 1:Activar / 2:Pausar Win Update / 3:Deshabilitar Win Update / O:Omitir"
+choice /c 123O /n /m "%alert_question% 1:Activar WU / 2:Pausar WU / 3:Deshabilitar WU / O:Omitir"
 if errorlevel 4 ( set "wu_set=omit" & goto bitlocker_module )
 if errorlevel 3 ( set "wu_set=dct" & goto bitlocker_module )
 if errorlevel 2 ( set "wu_set=pse" & goto bitlocker_module )
@@ -2327,7 +2331,7 @@ if errorlevel 1 ( set "cap_set=act" & goto bluetooth_module )
 :bluetooth_module
 set "bt_set="
 echo %alert_info%Puede optar por desactivar la infraestructura bluetooth si no posee dispositivos que usen esta tecnologia.
-choice /c 12O /n /m "%alert_question% 1:Activar / 2:Desactivar / O:Omitir"
+choice /c 12O /n /m "%alert_question% 1:Activar BT / 2:Desactivar BT / O:Omitir"
 if errorlevel 3 ( set "bt_set=omit" & goto notifications_module )
 if errorlevel 2 ( set "bt_set=dct" & goto notifications_module )
 if errorlevel 1 ( set "bt_set=act" & goto notifications_module )
@@ -2335,7 +2339,7 @@ if errorlevel 1 ( set "bt_set=act" & goto notifications_module )
 :notifications_module
 set "noti_set="
 echo %alert_info%Puede desactivar el centro y las notificaciones del sistema si desea.
-choice /c 12O /n /m "%alert_question% 1:Activar / 2:Desactivar / O:Omitir"
+choice /c 12O /n /m "%alert_question% 1:Activar Notificaciones / 2:Desactivar Notificaciones / O:Omitir"
 if errorlevel 3 ( set "noti_set=omit" & goto apply_tweaks_misce )
 if errorlevel 2 ( set "noti_set=dct" & goto apply_tweaks_misce )
 if errorlevel 1 ( set "noti_set=act" & goto apply_tweaks_misce )
