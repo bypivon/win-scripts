@@ -168,8 +168,7 @@ REM ============================================= SYSTEM GRAL
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy" "LetAppsAccessPhone" "REG_DWORD" "2"
    REM Permitir que las aplicaciones de Windows accedan al historial de llamadas
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy" "LetAppsAccessCallHistory" "REG_DWORD" "2"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\PhoneSvc" "Start" "REG_DWORD" "4"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\TapiSrv" "Start" "REG_DWORD" "4"
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'PhoneSvc','TapiSrv','dmwappushservice' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
    REM Permitir la activacion de las aplicaciones de Windows mediante voz
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy" "LetAppsActivateWithVoice" "REG_DWORD" "2"
    REM Permitir que las aplicaciones de Windows se activen mediante voz cuando el sistema esta bloqueado
@@ -186,7 +185,8 @@ REM ============================================= SYSTEM GRAL
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy" "LetAppsAccessGazeInput" "REG_DWORD" "2"
    REM Permitir que las aplicaciones de Windows tomen capturas de pantalla de varias ventanas o pantallas
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy" "LetAppsAccessGraphicsCaptureProgrammatic" "REG_DWORD" "2"
-   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'CaptureService','CaptureService_*' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+   REM WARNING: SIN CaptureService - CaptureService_* GRABAR PANTALLA CON LA APP DE WINDOWS NO FUNCIONARA
+   REM call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'CaptureService','CaptureService_*' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
    REM Permitir que las aplicaciones de Windows usen la biblioteca de musica
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy" "LetAppsAccessMusicLibrary" "REG_DWORD" "2"
    REM Permitir que las aplicaciones accedan a las claves de paso
@@ -310,7 +310,7 @@ REM ============================================= SYSTEM GRAL
    for %%r in ( "ExitLatency" "ExitLatencyCheckEnabled" "Latency" "LatencyToleranceDefault" "LatencyToleranceFSVP" "RtlCapabilityCheckLatency" "LatencyToleranceVSyncEnabled" "LatencyTolerancePerfOverride" "LatencyToleranceScreenOffIR" ) do ( call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Power" "%%r" "REG_DWORD" "1" )
 
    REM Set a reliable 1 ms (minimum) timestamp. Only for untweaked systems (disabling it with 0 is recommended on tweaked systems). (@melodytheneko)
-   REM call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Reliability" "TimeStampInterval" "REG_DWORD" "0"
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Reliability" "TimeStampInterval" "REG_DWORD" "0"
 
    REM PAGEFILE (AUTO)
    REM PowerShell -Command "Set-CimInstance (Get-CimInstance Win32_ComputerSystem) -Property @{AutomaticManagedPagefile=$true} -ErrorAction SilentlyContinue"
@@ -488,7 +488,7 @@ REM ============================================= SYSTEM GRAL
    call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'ScDeviceEnum','SCardSvr','SCPolicySvc','scfilter' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 
    REM IMPRESION
-   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'Spooler','PrintNotify','PrintDeviceConfigurationService','PrintScanBrokerService','PrintWorkflowUserSvc','PrintWorkflowUserSvc_*','Fax','McpManagementService' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'Spooler','PrintNotify','PrintDeviceConfigurationService','PrintScanBrokerService','PrintWorkflowUserSvc','PrintWorkflowUserSvc_*','Fax','McpManagementService','WiaRpc','stisvc' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 
    REM WINDOWS CONNECT NOW
    REM Configuracion de equipo > plantillas administrativas > Red > Windows Connect Now
@@ -507,6 +507,10 @@ REM ============================================= SYSTEM GRAL
    call :run_ps "Enable-WindowsOptionalFeature -Online -FeatureName NetFx3 -All -NoRestart"
    call :run_ps "Enable-WindowsOptionalFeature -Online -FeatureName NetFx4-AdvSrvs -All -NoRestart"
    call :run_ps "Enable-WindowsOptionalFeature -Online -FeatureName NetFx4Extended-ASPNET45 -All -NoRestart"
+
+   REM MORE INNECESSARY SERVICES
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'SharedAccess','lltdsvc','QWAVE','QWAVEdrv','ShellHWDetection','TabletInputService','UserDataSvc','UserDataSvc_*','SEMgrSvc' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+
 REM ============================================= END SYSTEM GRAL
 
 REM ============================================= VISUAL EFFECTS AND MORE
@@ -842,7 +846,7 @@ REM ============================================= TELEMETRY
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Maps" "AutoDownloadAndUpdateMapData" "REG_DWORD" "0"
 
    REM RECOPILACION DE DATOS Y VERSIONES PRELIMINARES (Al menos Windows Server 2016, Windows 10 versión 1809)
-   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'DiagTrack','WdiSystemHost','WdiServiceHost','wuqisvc','whesvc','dmwappushservice','diagnosticshub.standardcollector.service' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'DiagTrack','WdiSystemHost','WdiServiceHost','wuqisvc','whesvc','diagnosticshub.standardcollector.service' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 
    REM configuracion de equipo > plantillas administrativas > componentes de windows > Recopilacion de datos y versiones preliminares
    REM Permitir datos de diagnostico
@@ -1038,6 +1042,7 @@ REM ============================================= TELEMETRY
    REM reg add "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\W32time\TimeProviders\NtpClient" /v "Enabled" /t REG_DWORD /d "0" /f
    REM reg add "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\W32Time" /v "Start" /t REG_DWORD /d "4" /f
    REM reg add "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\tzautoupdate" /v "Start" /t REG_DWORD /d "4" /f
+   REM reg add "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\autotimesvc" /v "Start" /t REG_DWORD /d "4" /f
 
    REM INTERNET EXPLORER (Win10/11)
    REM Activar Sitios sugeridos
@@ -1058,6 +1063,7 @@ REM ============================================= TELEMETRY
    REM BLOQUEO DE CONTROLES ACTIVEX (Win10/11)
    REM El bloqueo de controles ActiveX descarga periódicamente una nueva lista de controles ActiveX no actualizados que deberían bloquearse.
    call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Internet Explorer\VersionManager" "DownloadVersionList" "REG_DWORD" "0"
+   call :reg_add_log "HKEY_LOCAL_MACHINE\System\CurrentControlSet\Services\AxInstSV" "Start" "REG_DWORD" "4"
 
    REM SINCRONIZACION DE CORREO (Win10/11)
    REM Para desactivar la aplicación Correo de Windows
@@ -1406,8 +1412,7 @@ REM =============================================
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy" "LetAppsAccessPhone"
    REM Permitir que las aplicaciones de Windows accedan al historial de llamadas
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy" "LetAppsAccessCallHistory"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\PhoneSvc" "Start" "REG_DWORD" "3"
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\TapiSrv" "Start" "REG_DWORD" "3"
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'PhoneSvc','TapiSrv','dmwappushservice' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
    REM Permitir la activacion de las aplicaciones de Windows mediante voz
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy" "LetAppsActivateWithVoice"
    REM Permitir que las aplicaciones de Windows se activen mediante voz cuando el sistema esta bloqueado
@@ -1424,7 +1429,7 @@ REM =============================================
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy" "LetAppsAccessGazeInput"
    REM Permitir que las aplicaciones de Windows tomen capturas de pantalla de varias ventanas o pantallas
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy" "LetAppsAccessGraphicsCaptureProgrammatic"
-   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'CaptureService','CaptureService_*' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+   REM call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'CaptureService','CaptureService_*' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
    REM Permitir que las aplicaciones de Windows usen la biblioteca de musica
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\AppPrivacy" "LetAppsAccessMusicLibrary"
    REM Permitir que las aplicaciones accedan a las claves de paso
@@ -1539,8 +1544,7 @@ REM =============================================
    REM DPC/IRS LATENCIES
    for %%r in ("ExitLatency" "ExitLatencyCheckEnabled" "Latency" "LatencyToleranceDefault" "LatencyToleranceFSVP" "RtlCapabilityCheckLatency" "LatencyToleranceVSyncEnabled" "LatencyTolerancePerfOverride" "LatencyToleranceScreenOffIR" ) do ( call :reg_del_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Power" "%%r")
 
-   REM Set a reliable 1 ms (minimum) timestamp. Only for untweaked systems (disabling it with 0 is recommended on tweaked systems). (@melodytheneko)
-   REM call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Reliability" "TimeStampInterval" "REG_DWORD" "1"
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Reliability" "TimeStampInterval" "REG_DWORD" "1"
 
    REM SH (SEGMENT HEAP GLOBAL)
    call :reg_del_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\Segment Heap" "Enabled"
@@ -1696,7 +1700,7 @@ REM =============================================
    call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'LanmanWorkstation','LanmanServer','PeerDistSvc','Netlogon' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 
    REM IMPRESION
-   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'Spooler','PrintNotify','PrintDeviceConfigurationService','PrintScanBrokerService','PrintWorkflowUserSvc','PrintWorkflowUserSvc_*','Fax','McpManagementService' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'Spooler','PrintNotify','PrintDeviceConfigurationService','PrintScanBrokerService','PrintWorkflowUserSvc','PrintWorkflowUserSvc_*','Fax','McpManagementService','WiaRpc','stisvc' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 
    REM WINDOWS CONNECT NOW
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WCN\UI" "DisableWcnUi"
@@ -1715,6 +1719,10 @@ REM =============================================
    REM Configuracion de equipo > plantillas administrativas > Tarjeta inteligente
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\ScPnP" "EnableScPnP"
    call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'ScDeviceEnum','SCardSvr','SCPolicySvc','scfilter' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+
+   REM MORE INNECESSARY SERVICES
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'SharedAccess','lltdsvc','QWAVE','QWAVEdrv','ShellHWDetection','TabletInputService','UserDataSvc','UserDataSvc_*','SEMgrSvc' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+
 REM ============================================= END SYSTEM GRAL
 
 REM ============================================= VISUAL EFFECTS AND MORE
@@ -2065,7 +2073,7 @@ REM ============================================= TELEMETRY
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Maps" "AutoDownloadAndUpdateMapData"
 
    REM RECOPILACION DE DATOS Y VERSIONES PRELIMINARES (Al menos Windows Server 2016, Windows 10 versión 1809)
-   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'DiagTrack','WdiSystemHost','WdiServiceHost','wuqisvc','whesvc','dmwappushservice','diagnosticshub.standardcollector.service' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 2 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 2 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'DiagTrack','WdiSystemHost','WdiServiceHost','wuqisvc','whesvc','diagnosticshub.standardcollector.service' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 2 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 2 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 
    REM configuracion de equipo > plantillas administrativas > componentes de windows > Recopilacion de datos y versiones preliminares
    REM Permitir datos de diagnostico
@@ -2198,6 +2206,7 @@ REM ============================================= TELEMETRY
    REM BLOQUEO DE CONTROLES ACTIVEX (Win10/11)
    REM El bloqueo de controles ActiveX descarga periódicamente una nueva lista de controles ActiveX no actualizados que deberían bloquearse.
    call :reg_del_log "HKEY_CURRENT_USER\Software\Microsoft\Internet Explorer\VersionManager" "DownloadVersionList"
+   call :reg_add_log "HKEY_LOCAL_MACHINE\System\CurrentControlSet\Services\AxInstSV" "Start" "REG_DWORD" "3"
 
    REM SINCRONIZACION DE CORREO (Win10/11)
    REM Para desactivar la aplicación Correo de Windows
