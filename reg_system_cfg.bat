@@ -510,7 +510,6 @@ REM ============================================= SYSTEM GRAL
 
    REM MORE INNECESSARY SERVICES
    call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'SharedAccess','lltdsvc','QWAVE','QWAVEdrv','ShellHWDetection','TabletInputService','UserDataSvc','UserDataSvc_*','SEMgrSvc' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
-
 REM ============================================= END SYSTEM GRAL
 
 REM ============================================= VISUAL EFFECTS AND MORE
@@ -550,16 +549,13 @@ REM ============================================= END VISUAL EFFECTS AND MORE
 
 REM =============================================  SEARCH AND EXPLORER
    REM CONFIGURACION > PRIVACIDAD Y SEGURIDAD > BUSCAR (SEARCH)
-   REM reg add "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Search" /v "IsAADCloudSearchEnabled" /t REG_DWORD /d "0" /f
-   REM reg add "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Search" /v "IsDeviceSearchHistoryEnabled" /t REG_DWORD /d "0" /f
-   REM reg add "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Search" /v "IsMSACloudSearchEnabled" /t REG_DWORD /d "0" /f
-   REM == SE REPLICAN EN RUTA
+   call :run_ps "Set-WindowsSearchSetting -SafeSearchSetting Off -ErrorAction SilentlyContinue"
+   REM call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\SearchSettings" "SafeSearchMode" "REG_DWORD" "0"
    call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\SearchSettings" "IsAADCloudSearchEnabled" "REG_DWORD" "0"
    call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\SearchSettings" "IsDeviceSearchHistoryEnabled" "REG_DWORD" "0"
    call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\SearchSettings" "IsMSACloudSearchEnabled" "REG_DWORD" "0"
-   call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\SearchSettings" "SafeSearchMode" "REG_DWORD" "0"
-   REM Desactivar Bing Search
-   call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Search" "BingSearchEnabled" "REG_DWORD" "0"
+   REM Desactivar Bing Search (EQUIVALENTE A DisableWebSearch)
+   REM call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Search" "BingSearchEnabled" "REG_DWORD" "0"
 
    REM WINDOWS SEARCH (Win10+)
    REM configuracion de equipo > plantillas administrativas > componentes de windows > Buscar
@@ -569,11 +565,11 @@ REM =============================================  SEARCH AND EXPLORER
    REM MAS SEARCH(*)
 
    REM ELIMINAR PACKAGE CORTANA
-   call :run_ps "Get-AppxPackage -allusers *Microsoft.549981C3F5F10* | Remove-AppxPackage"
+   call :run_ps "$pkg = '*Microsoft.549981C3F5F10*'; Get-AppxPackage -AllUsers -Name $pkg -ErrorAction SilentlyContinue | Remove-AppxPackage -ErrorAction SilentlyContinue; Get-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like $pkg } | Remove-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue"
    REM Configura la búsqueda en la barra de tareas (0-oculto,1-solo icono,2-icono y etiqueta,3-cuadro completo) (Se requiere al menos Windows 11)
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Windows Search" "SearchOnTaskbarMode" "REG_DWORD" "0"
-   REM Ubicación del panel de vista previa (0-auto,1-derecho,2-izquierdo,3-desativado)
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Windows Search" "PreviewPaneLocation" "REG_DWORD" "3"
+   REM Ubicación del panel de vista previa (0-auto,1-derecho,2-izquierdo,3-desativado) (DESACTIVADO ES IGUAL A DEFAULT)
+   REM call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Windows Search" "PreviewPaneLocation" "REG_DWORD" "3"
    REM Permitir que la busqueda y Cortana realicen busquedas en origenes de la nube, como OneDrive y SharePoint
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Windows Search" "AllowCloudSearch" "REG_DWORD" "0"
    REM Permitir el uso de Cortana
@@ -597,14 +593,17 @@ REM =============================================  SEARCH AND EXPLORER
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Windows Search" "ConnectedSearchUseWebOverMeteredConnections" "REG_DWORD" "0"
    REM Establecer la configuración de Búsqueda segura en Search (Microsoft Windows 8.1. No es compatible con Windows 10 o versiones posteriores) (1-esctricto,2-moderado,3-desactivado)
    REM reg add "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Windows Search" /v "ConnectedSearchSafeSearch" /t REG_DWORD /d "3" /f
-   REM Definir qué información se comparte en Search (1-info y ubicacion,2-info usuario,3-info anonima)
-   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Windows Search" "ConnectedSearchPrivacy" "REG_DWORD" "3"
+   REM Definir qué información se comparte en Search (Microsoft Windows 8.1. No es compatible con Windows 10 o versiones posteriores) (1-info y ubicacion,2-info usuario,3-info anonima)
+   REM call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Windows Search" "ConnectedSearchPrivacy" "REG_DWORD" "3"
 
    REM INICIO RAPIDO, ELEMENTOS RECIENTES, NUBE Y RECOMENDACIONES
-   call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer" "ShowRecent" "REG_DWORD" "0"
+   REM call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer" "ShowRecent" "REG_DWORD" "0"
    call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer" "ShowFrequent" "REG_DWORD" "0"
    call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer" "ShowCloudFilesInQuickAccess" "REG_DWORD" "0"
    call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer" "ShowRecommendations" "REG_DWORD" "0"
+   call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer" "ExplorerStartupTraceRecorded" "REG_DWORD" "0"
+   call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Start" "ShowRecentList" "REG_DWORD" "0"
+   call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Start" "ShowFrequentList" "REG_DWORD" "0"
    REM call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer" /v "ShowRecent" /t REG_DWORD /d "0" /f
    REM call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer" /v "ShowRecommendations" /t REG_DWORD /d "0" /f
    REM call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer" /v "ShowFrequent" /t REG_DWORD /d "0" /f
@@ -1126,7 +1125,7 @@ REM ============================================= COMPLETE SMART SCREEN
    REM No mostrar la notificación 'nueva aplicación instalada'
    REM call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Explorer" "NoNewAppAlert" "REG_DWORD" "1"
    REM MAS EXPLORADOR DE ARCHIVOS (WIN11)*
-REM ============================================= END SMART SCREEN
+   REM ============================================= END SMART SCREEN
 echo === END GLOBAL REGKEYS === >> "%log_file%"
 REM ============================================= KEY BY OS
 echo %alert_log%Ajustes globales aplicados, siguiendo con ajustes por os..
@@ -1289,6 +1288,8 @@ if /i "%os_ver%"=="10" (
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Explorer" "DisableGraphRecentItems" "REG_DWORD" "0"
    REM Deshabilitar Explorador de archivos característica para iniciar previamente una ventana en segundo plano (Como mínimo Windows 11 versión 22H2)
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Explorer" "DisableFileExplorerPrelaunch" "REG_DWORD" "1"
+   REM Desactivar la integración de origen de configuración avanzada en Explorador de archivos (Como mínimo Windows 11 versión 22H2)
+   call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Explorer" "DisableAdvancedSettingsSourceIntegration" "REG_DWORD" "1"
 
    REM MAS CONTENIDO OPTIMIZADO EN NUBE (WIN11)*
    REM Desactivar introduccion
@@ -1766,17 +1767,6 @@ REM ============================================= VISUAL EFFECTS AND MORE
 REM ============================================= END VISUAL EFFECTS AND MORE
 
 REM =============================================  SEARCH AND EXPLORER
-   REM CONFIGURACION > PRIVACIDAD Y SEGURIDAD > BUSCAR (SEARCH)
-   REM reg add "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Search" /v "IsAADCloudSearchEnabled" /t REG_DWORD /d "0" /f
-   REM reg add "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Search" /v "IsDeviceSearchHistoryEnabled" /t REG_DWORD /d "0" /f
-   REM reg add "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Search" /v "IsMSACloudSearchEnabled" /t REG_DWORD /d "0" /f
-   REM == SE REPLICAN EN RUTA
-   call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\SearchSettings" "IsAADCloudSearchEnabled" "REG_DWORD" "1"
-   call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\SearchSettings" "IsDeviceSearchHistoryEnabled" "REG_DWORD" "1"
-   call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\SearchSettings" "IsMSACloudSearchEnabled" "REG_DWORD" "1"
-   call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\SearchSettings" "SafeSearchMode" "REG_DWORD" "1"
-   call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Search" "BingSearchEnabled" "REG_DWORD" "1"
-
    REM WINDOWS SEARCH (Win10+)
    REM configuracion de equipo > plantillas administrativas > componentes de windows > Buscar
    REM Deshabilitar completamente la interfaz de usuario de búsqueda (Win11 SE)
@@ -1792,7 +1782,7 @@ REM =============================================  SEARCH AND EXPLORER
    REM Configura la búsqueda en la barra de tareas (0-oculto,1-solo icono,2-icono y etiqueta,3-cuadro completo) (Se requiere al menos Windows 11)
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Windows Search" "SearchOnTaskbarMode"
    REM Ubicación del panel de vista previa (0-auto,1-derecho,2-izquierdo,3-desativado)
-   call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Windows Search" "PreviewPaneLocation"
+   REM call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Windows Search" "PreviewPaneLocation"
    REM Permitir que la busqueda y Cortana realicen busquedas en origenes de la nube, como OneDrive y SharePoint
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Windows Search" "AllowCloudSearch"
    REM Permitir el uso de Cortana
@@ -1814,14 +1804,23 @@ REM =============================================  SEARCH AND EXPLORER
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Windows Search" "ConnectedSearchUseWeb"
    REM No buscar en Internet o mostrar resultados de Internet en Search a traves de conexiones de uso medido
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Windows Search" "ConnectedSearchUseWebOverMeteredConnections"
-   REM Definir qué información se comparte en Search (1-info y ubicacion,2-info usuario,3-info anonima)
-   call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Windows Search" "ConnectedSearchPrivacy"
+
+   REM CONFIGURACION > PRIVACIDAD Y SEGURIDAD > BUSCAR (SEARCH)
+   call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\SearchSettings" "IsAADCloudSearchEnabled" "REG_DWORD" "1"
+   call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\SearchSettings" "IsDeviceSearchHistoryEnabled" "REG_DWORD" "1"
+   call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\SearchSettings" "IsMSACloudSearchEnabled" "REG_DWORD" "1"
+   REM call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\SearchSettings" "SafeSearchMode" "REG_DWORD" "1"
+   REM call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Search" "BingSearchEnabled" "REG_DWORD" "1"
+   call :run_ps "Set-WindowsSearchSetting -SafeSearchSetting On -ErrorAction SilentlyContinue"
 
    REM INICIO RAPIDO, ELEMENTOS RECIENTES, NUBE Y RECOMENDACIONES
-   call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer" "ShowRecent" "REG_DWORD" "1"
+   REM call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer" "ShowRecent" "REG_DWORD" "1"
    call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer" "ShowFrequent" "REG_DWORD" "1"
    call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer" "ShowCloudFilesInQuickAccess" "REG_DWORD" "1"
    call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer" "ShowRecommendations" "REG_DWORD" "1"
+   call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer" "ExplorerStartupTraceRecorded" "REG_DWORD" "1"
+   call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Start" "ShowRecentList" "REG_DWORD" "1"
+   call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Start" "ShowFrequentList" "REG_DWORD" "1"
    REM call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer" /v "ShowRecent" /t REG_DWORD /d "1" /f
    REM call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer" /v "ShowRecommendations" /t REG_DWORD /d "1" /f
    REM call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer" /v "ShowFrequent" /t REG_DWORD /d "1" /f
@@ -2259,6 +2258,8 @@ REM ============================================= COMPLETE SMART SCREEN
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Explorer" "DisableGraphRecentItems"
    REM Deshabilitar Explorador de archivos característica para iniciar previamente una ventana en segundo plano (Como mínimo Windows 11 versión 22H2)
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Explorer" "DisableFileExplorerPrelaunch"
+   REM Desactivar la integración de origen de configuración avanzada en Explorador de archivos
+   call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Explorer" "DisableAdvancedSettingsSourceIntegration"
 REM ============================================= END SMART SCREEN
 
    REM RECALL (Como mínimo, Windows 11 Pro, Enterprise o Education con el Espacio aislado de Windows)
