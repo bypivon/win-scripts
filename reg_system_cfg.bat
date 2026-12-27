@@ -1125,7 +1125,13 @@ REM ============================================= COMPLETE SMART SCREEN
    REM No mostrar la notificación 'nueva aplicación instalada'
    REM call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Explorer" "NoNewAppAlert" "REG_DWORD" "1"
    REM MAS EXPLORADOR DE ARCHIVOS (WIN11)*
-   REM ============================================= END SMART SCREEN
+REM ============================================= END SMART SCREEN
+
+REM =============================================  DEFENDER EXCLUSIONS
+   call :run_ps "Add-MpPreference -ExclusionPath (Join-Path $env:LOCALAPPDATA 'Temp'), (Join-Path $env:SystemRoot 'Temp'), (Join-Path $env:SystemRoot 'Prefetch'), (Join-Path $env:LOCALAPPDATA 'NVIDIA'), (Join-Path $env:LOCALAPPDATA 'AMD'), (Join-Path $env:LOCALAPPDATA 'INTEL'), (Join-Path ${env:ProgramFiles(x86)} 'Steam'), (Join-Path $env:ProgramFiles 'Epic Games'), (Join-Path $env:ProgramFiles 'Riot Games'), (Join-Path $env:SystemDrive '$Recycle.Bin'), (Join-Path $env:SystemRoot 'System32'), (Join-Path $env:SystemRoot 'SoftwareDistribution') -ErrorAction SilentlyContinue"
+REM ============================================= END DEFENDER EXCLUSIONS
+
+REM ============================================= END GLOBAL REGKEYS
 echo === END GLOBAL REGKEYS === >> "%log_file%"
 REM ============================================= KEY BY OS
 echo %alert_log%Ajustes globales aplicados, siguiendo con ajustes por os..
@@ -1178,8 +1184,6 @@ if /i "%os_ver%"=="10" (
    REM Permitir widgets en la barra de tareas (win10)
    call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" "TaskbarDa" "REG_DWORD" "0"
    call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" "DisallowShaking" "REG_DWORD" "1"
-   REM WEBVIEW
-   call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" "WebView" "REG_DWORD" "0"
 
    start "" explorer.exe >nul 2>&1
    echo %alert_log%Ajustes para Windows 10 aplicados.
@@ -1289,7 +1293,7 @@ if /i "%os_ver%"=="10" (
    REM Deshabilitar Explorador de archivos característica para iniciar previamente una ventana en segundo plano (Como mínimo Windows 11 versión 22H2)
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Explorer" "DisableFileExplorerPrelaunch" "REG_DWORD" "1"
    REM Desactivar la integración de origen de configuración avanzada en Explorador de archivos (Como mínimo Windows 11 versión 22H2)
-   call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Explorer" "DisableAdvancedSettingsSourceIntegration" "REG_DWORD" "1"
+   REM call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Explorer" "DisableAdvancedSettingsSourceIntegration" "REG_DWORD" "1"
 
    REM MAS CONTENIDO OPTIMIZADO EN NUBE (WIN11)*
    REM Desactivar introduccion
@@ -1897,8 +1901,6 @@ REM =============================================  SEARCH AND EXPLORER
    REM Permitir widgets en la barra de tareas (win10)
    call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" "TaskbarDa" "REG_DWORD" "1"
    call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" "DisallowShaking" "REG_DWORD" "0"
-   REM WEBVIEW
-   call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" "WebView" "REG_DWORD" "1"
 
    REM Ocultar el botón TaskView (Como mínimo, Windows 11 Pro, Enterprise o Education con el Espacio aislado de Windows)
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Explorer" "HideTaskViewButton"
@@ -2259,7 +2261,7 @@ REM ============================================= COMPLETE SMART SCREEN
    REM Deshabilitar Explorador de archivos característica para iniciar previamente una ventana en segundo plano (Como mínimo Windows 11 versión 22H2)
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Explorer" "DisableFileExplorerPrelaunch"
    REM Desactivar la integración de origen de configuración avanzada en Explorador de archivos
-   call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Explorer" "DisableAdvancedSettingsSourceIntegration"
+   REM call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Explorer" "DisableAdvancedSettingsSourceIntegration"
 REM ============================================= END SMART SCREEN
 
    REM RECALL (Como mínimo, Windows 11 Pro, Enterprise o Education con el Espacio aislado de Windows)
