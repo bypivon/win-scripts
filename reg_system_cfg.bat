@@ -508,8 +508,8 @@ REM ============================================= SYSTEM GRAL
    call :run_ps "Enable-WindowsOptionalFeature -Online -FeatureName NetFx4-AdvSrvs -All -NoRestart"
    call :run_ps "Enable-WindowsOptionalFeature -Online -FeatureName NetFx4Extended-ASPNET45 -All -NoRestart"
 
-   REM MORE INNECESSARY SERVICES
-   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'SharedAccess','lltdsvc','QWAVE','QWAVEdrv','ShellHWDetection','TabletInputService','UserDataSvc','UserDataSvc_*','SEMgrSvc' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
+   REM MORE INNECESSARY SERVICES (SharedAccess)
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'lltdsvc','ReFS','refsdedupsvc','Beep','QWAVE','QWAVEdrv','ShellHWDetection','TabletInputService','UserDataSvc','UserDataSvc_*','SEMgrSvc' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 4 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 4 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 REM ============================================= END SYSTEM GRAL
 
 REM ============================================= VISUAL EFFECTS AND MORE
@@ -1128,7 +1128,7 @@ REM ============================================= COMPLETE SMART SCREEN
 REM ============================================= END SMART SCREEN
 
 REM =============================================  DEFENDER EXCLUSIONS
-   call :run_ps "Add-MpPreference -ExclusionPath (Join-Path $env:LOCALAPPDATA 'Temp'), (Join-Path $env:SystemRoot 'Temp'), (Join-Path $env:SystemRoot 'Prefetch'), (Join-Path $env:LOCALAPPDATA 'NVIDIA'), (Join-Path $env:LOCALAPPDATA 'AMD'), (Join-Path $env:LOCALAPPDATA 'INTEL'), (Join-Path ${env:ProgramFiles(x86)} 'Steam'), (Join-Path $env:ProgramFiles 'Epic Games'), (Join-Path $env:ProgramFiles 'Riot Games'), (Join-Path $env:SystemDrive '$Recycle.Bin'), (Join-Path $env:SystemRoot 'System32'), (Join-Path $env:SystemRoot 'SoftwareDistribution') -ErrorAction SilentlyContinue"
+   call :run_ps "Add-MpPreference -ExclusionPath (Join-Path $env:LOCALAPPDATA 'D3DSCache'), (Join-Path $env:SystemRoot 'Security'), (Join-Path $env:UserProfile 'NTUser.dat'), (Join-Path $env:LOCALAPPDATA 'Temp'), (Join-Path $env:SystemRoot 'Temp'), (Join-Path $env:SystemRoot 'Prefetch'), (Join-Path $env:LOCALAPPDATA 'NVIDIA'), (Join-Path $env:ProgramData 'NVIDIA Corporation'), (Join-Path $env:ProgramData 'NVIDIA'), (Join-Path $env:LOCALAPPDATA 'AMD'), (Join-Path $env:ProgramData 'AMD'), (Join-Path $env:ProgramData 'INTEL'), (Join-Path $env:LOCALAPPDATA 'INTEL'), (Join-Path ${env:ProgramFiles(x86)} 'Steam'), (Join-Path $env:ProgramFiles 'Epic Games'), (Join-Path $env:ProgramFiles 'Riot Games'), (Join-Path $env:SystemDrive '$Recycle.Bin'), (Join-Path $env:SystemRoot 'System32'), (Join-Path $env:SystemRoot 'SoftwareDistribution') -ErrorAction SilentlyContinue"
 REM ============================================= END DEFENDER EXCLUSIONS
 
 REM ============================================= END GLOBAL REGKEYS
@@ -1725,9 +1725,8 @@ REM =============================================
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\ScPnP" "EnableScPnP"
    call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'ScDeviceEnum','SCardSvr','SCPolicySvc','scfilter' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 
-   REM MORE INNECESSARY SERVICES
-   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'SharedAccess','lltdsvc','QWAVE','QWAVEdrv','ShellHWDetection','TabletInputService','UserDataSvc','UserDataSvc_*','SEMgrSvc' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
-
+   REM MORE INNECESSARY SERVICES (SharedAccess)
+   call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'lltdsvc','ReFS','refsdedupsvc','Beep','QWAVE','QWAVEdrv','ShellHWDetection','TabletInputService','UserDataSvc','UserDataSvc_*','SEMgrSvc' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 REM ============================================= END SYSTEM GRAL
 
 REM ============================================= VISUAL EFFECTS AND MORE
@@ -2686,6 +2685,9 @@ if /i "%wu_set%"=="act" (
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\PreviewBuilds" "AllowBuildPreview"
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" "SetAllowOptionalContent"
    call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" "ExcludeWUDriversInQualityUpdate"
+   call :reg_del_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\DriverSearching" "DriverUpdateWizardWuSearchEnabled"
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\DriverSearching" "SearchOrderConfig" "REG_DWORD" "1"
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Device Metadata" "PreventDeviceMetadataFromNetwork" "REG_DWORD" "0"
    call :run_ps "$ok=0;$fail=0;$svc=Get-Service -Name 'wuauserv','wuappupsvc','UsoSvc','wisvc','RetailDemo','BITS' -ErrorAction SilentlyContinue; Write-Output ('[SVC]: Services found: '+$svc.Count); foreach($s in $svc){ try{ Stop-Service -Name $s.Name -Force -ErrorAction SilentlyContinue; $key='HKLM:\SYSTEM\CurrentControlSet\Services\'+$s.Name; if(Test-Path $key){ Set-ItemProperty -Path $key -Name Start -Value 3 -ErrorAction Stop } else { New-Item -Path $key -Force -ErrorAction Stop | Out-Null; New-ItemProperty -Path $key -Name Start -PropertyType DWord -Value 3 -Forcetion Stop | Out-Null }; Write-Output ('[SVC]: OK '+$s.Name); $ok++ } catch { Write-Output ('[SVC]: FAIL '+$s.Name); $fail++ } }; Write-Output ('[SVC]: Summary - Ok='+$ok+' Failed='+$fail)"
 
    echo %alert_success%Windows Update configurado.
@@ -2727,6 +2729,10 @@ if /i "%wu_set%"=="act" (
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" "SetAllowOptionalContent" "REG_DWORD" "0"
    REM No incluyas controladores con las actualizaciones de Windows
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate" "ExcludeWUDriversInQualityUpdate" "REG_DWORD" "1"
+   REM Disable windows updates driver searching, control installation of drivers
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\DriverSearching" "DriverUpdateWizardWuSearchEnabled" "REG_DWORD" "0"
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\DriverSearching" "SearchOrderConfig" "REG_DWORD" "0"
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Device Metadata" "PreventDeviceMetadataFromNetwork" "REG_DWORD" "1"
    REM TIEMPO DE PAUSA PARA LAS ACTUALIZACIONES (EXTENDEMOS FECHA)
    call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings" "PauseFeatureUpdatesEndTime" "REG_SZ" "2999-10-11T00:32:47Z"
    REM call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings" /v "PauseFeatureUpdatesStartTime" /t REG_SZ /d " " /f
@@ -2790,6 +2796,8 @@ if /i "%ts_set%"=="act" (
 
    REM SVC
    call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Schedule" "Start" "REG_DWORD" "2"
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\TimeBrokerSvc" "Start" "REG_DWORD" "3"
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SoftwareProtectionPlatform" "InactivityShutdownDelay" "REG_DWORD" "30"
 
    echo %alert_success%Task scheduler configurado.
    echo === END ACTIVE TASK SCHEDULER === >> "%log_file%"
@@ -2800,6 +2808,9 @@ if /i "%ts_set%"=="act" (
 
    REM SVC
    call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\Schedule" "Start" "REG_DWORD" "4"
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\TimeBrokerSvc" "Start" "REG_DWORD" "4"
+   REM If you removed/commented out the Schedule and TimeBrokerSvc entries, run the following command to prevent the Software Protection service from attempting to schedule a restart every 30 seconds:
+   call :reg_add_log "HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SoftwareProtectionPlatform" "InactivityShutdownDelay" "REG_DWORD" "4294967295"
 
    echo %alert_success%Task scheduler configurado.
    echo === END DESACTIVATE TASK SCHEDULER === >> "%log_file%"
