@@ -1,6 +1,6 @@
 @echo off
-chcp 65001 >nul 2>&1
-title bypivon_system_script - bypivon@protonmail.com
+REM =============================================
+setlocal EnableDelayedExpansion
 REM =============================================
 REM script para Windows 10/11
 REM author: bypivon
@@ -20,8 +20,9 @@ if not exist "%SYSTEMROOT%\System32\WindowsPowerShell\v1.0\powershell.exe" (
    exit /b 1
 )
 REM Comprobar privilegios y relanzar si no es admin
-PowerShell -NoProfile -ExecutionPolicy Bypass -Command "$IsAdmin=([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator); if(-not $IsAdmin){try{Start-Process -FilePath '%~f0' -Verb RunAs}catch{Write-Error 'Elevacion rechazada o fallida.';exit 1}; exit 1}"
-REM Si no es admin y falla la elevacion, cerrar el script
+set "SELF=%~f0"
+"%SYSTEMROOT%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -Command "$IsAdmin=([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator); if($IsAdmin){exit 0}; try{Start-Process -FilePath $env:SELF -Verb RunAs; exit 2}catch{Write-Error 'Elevation rejected or failed.'; exit 1}"
+if %errorlevel% equ 2 exit /b 0
 if %errorlevel% neq 0 (
    echo [ERROR]: Admin privileges not granted.
    exit /b 1
@@ -45,12 +46,13 @@ if not exist "%SYSTEMROOT%\System32\vssadmin.exe" (
    exit /b 1
 )
 REM =============================================
-setlocal EnableDelayedExpansion
+chcp 65001 >nul 2>&1
+title bypivon_system_script - bypivon@protonmail.com
 REM =============================================
 REM Definir ruta logfile en el directorio ejecutable del script
 set "log_file=%~dp0reg_system_log.txt"
 REM Fecha ISO independiente del formato regional (una sola vez)
-for /f "usebackq delims=" %%a in (`powershell.exe -NoProfile -Command "Get-Date -Format yyyy-MM-dd"`) do set "iso_date=%%a"
+for /f "usebackq delims=" %%a in (`%SYSTEMROOT%\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -Command "Get-Date -Format yyyy-MM-dd"`) do set "iso_date=%%a"
 REM =============================================
 REM Escape ANSI y Colores ANSI
 REM =============================================
@@ -94,7 +96,7 @@ echo ---------------------------------------------------------------------------
 echo                                                                                                    S. Salir
 echo ------------------------------------------------------------------------------------------------------------------------
 choice /c 1234s /n /m "%alert_question%Seleccione una opcion:"
-if errorlevel 5 exit
+if errorlevel 5 exit /b 0
 if errorlevel 4 ( start "" "%SystemRoot%\System32\SystemPropertiesProtection.exe" & goto menu_system )
 if errorlevel 3 goto opcion_3
 if errorlevel 2 goto opcion_2
@@ -3052,7 +3054,7 @@ REM =============================================
 
    REM ejecutar reg add y capturar salida
    reg add "%key_path%" /v "%value_name%" /t "%value_type%" /d "%data%" /f >nul 2>&1
-   if %errorlevel% equ 0 (
+   if !errorlevel! equ 0 (
       echo [!ts!]-[AddModifyKey-Ok] Value set - %key_path% - %value_name% - %value_type% - %data% >> "%log_file%"
    ) else (
       echo [!ts!]-[AddModifyKey-Error] Unexpected error - %key_path% - %value_name% - %value_type% - %data% >> "%log_file%"
@@ -3071,11 +3073,17 @@ if "%~1"=="" ( goto :eof )
    call :get_ts
 
    reg query "%key_path%" >nul 2>&1
-   if %errorlevel% neq 0 (
+   if !errorlevel! neq 0 (
       echo [!ts!]-[DeletedKey-Error] Path not found - %key_path% >> "%log_file%"
       goto :eof
    )
    if defined value_name (
+      REM comprobar el valor antes de borrar y tratarlo como idempotente
+      reg query "%key_path%" /v "%value_name%" >nul 2>&1
+      if !errorlevel! neq 0 (
+         echo [!ts!]-[DeletedValue-NotFound] Already absent - %key_path% - %value_name% >> "%log_file%"
+         goto :eof
+      )
       REM borrar valor concreto
       reg delete "%key_path%" /v "%value_name%" /f >nul 2>&1
       if !errorlevel! equ 0 (
@@ -3108,7 +3116,7 @@ reg add "%key%" /v "Start" /t REG_DWORD /d 0 /f >nul 2>&1
 REM Borrar todas las subclaves directas (reg delete elimina recursivamente)
 for /f "skip=2 delims=" %%S in ('reg query "%key%" 2^>nul') do (
    echo %%S | findstr /b /c:"HKEY_" >nul
-   if not errorlevel 1 (
+   if !errorlevel! equ 0 (
       echo [!ts!]-[Autologger] Deleting autologger subkey "%%S" >> "%log_file%"
       reg delete "%%S" /f >nul 2>&1
    )
@@ -3121,4 +3129,4 @@ REM END FUNCTIONS & SCRIPT
 REM =============================================
 
 endlocal
-exit
+exit /b 0
