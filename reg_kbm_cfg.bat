@@ -1,6 +1,6 @@
 @echo off
-chcp 65001 >nul 2>&1
-title bypivon_kbm_script - bypivon@protonmail.com
+REM =============================================
+setlocal EnableDelayedExpansion
 REM =============================================
 REM script para Windows 10/11
 REM author: bypivon
@@ -20,8 +20,9 @@ if not exist "%SYSTEMROOT%\System32\WindowsPowerShell\v1.0\powershell.exe" (
    exit /b 1
 )
 REM Comprobar privilegios y relanzar si no es admin
-PowerShell -NoProfile -ExecutionPolicy Bypass -Command "$IsAdmin=([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator); if(-not $IsAdmin){try{Start-Process -FilePath '%~f0' -Verb RunAs}catch{Write-Error 'Elevacion rechazada o fallida.';exit 1}; exit 1}"
-REM Si no es admin y falla la elevacion, cerrar el script
+set "SELF=%~f0"
+"%SYSTEMROOT%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -Command "$IsAdmin=([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator); if($IsAdmin){exit 0}; try{Start-Process -FilePath $env:SELF -Verb RunAs; exit 2}catch{Write-Error 'Elevation rejected or failed.'; exit 1}"
+if %errorlevel% equ 2 exit /b 0
 if %errorlevel% neq 0 (
    echo [ERROR]: Admin privileges not granted.
    exit /b 1
@@ -40,10 +41,13 @@ if not exist "%SYSTEMROOT%\System32\powercfg.exe" (
    exit /b 1
 )
 REM =============================================
-setlocal EnableDelayedExpansion
+chcp 65001 >nul 2>&1
+title bypivon_kbm_script - bypivon@protonmail.com
 REM =============================================
 REM Definir ruta logfile en el directorio ejecutable del script
 set "log_file=%~dp0reglog_kbm.txt"
+REM Fecha ISO independiente del formato regional (una sola vez)
+for /f "usebackq delims=" %%a in (`%SYSTEMROOT%\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -Command "Get-Date -Format yyyy-MM-dd"`) do set "iso_date=%%a"
 REM =============================================
 REM Escape ANSI y Colores ANSI
 set "ESC="
@@ -82,7 +86,7 @@ echo ---------------------------------------------------------------------------
 echo                                                                                                    S. Salir
 echo ------------------------------------------------------------------------------------------------------------------------
 choice /c 123s /n /m "%alert_question%Seleccione una opcion:"
-if errorlevel 4 exit
+if errorlevel 4 exit /b 0
 if errorlevel 3 ( start "" "%SystemRoot%\System32\SystemPropertiesProtection.exe" & goto menu_kbm )
 if errorlevel 2 goto opcion_2
 if errorlevel 1 goto opcion_1
@@ -108,7 +112,6 @@ if errorlevel 1 goto opcion_1
  set "DataQueueSize=18"
  REM set "PrintScreenKeyForSnippingEnabled=0"
  set "WppRecorder=0"
- set "PointerShadow=0"
    echo %alert_info%Recomendado para Win10, si selecciona NO se usara la curva default.
    choice /c YNO /n /m "%alert_question%Desea aplicar el fix por MarkC? Y/N/O:"
    if errorlevel 3 goto menu_kbm
@@ -223,18 +226,14 @@ REM Mouse and keyboard buffer sizes credits (https://sites.google.com/view/melod
    if "%apply_nosound%"=="1" (
       REM SONIDOS DE WINDOWS
       call :reg_add_log "HKEY_CURRENT_USER\AppEvents\Schemes" "/ve" "REG_SZ" "%WinSounds%"
+      REM Sincronizar el valor .Current de cada evento (sin esto Windows sigue reproduciendo sonidos)
+      call :win_sounds_log "%WinSounds%"
       REM Desactivar beep del sistema
       call :reg_add_log "HKEY_CURRENT_USER\Control Panel\Sound" "Beep" "REG_SZ" "%Beep%"
       REM Sonidos extendidos (eventos de Windows)
       call :reg_add_log "HKEY_CURRENT_USER\Control Panel\Sound" "ExtendedSounds" "REG_SZ" "%ExtendedSounds%"
       REM COMUNICACIONES (UserDuckingPreference - 0: Desactivar el resto de los sonidos cuando windows detecta actividad, 1: 80% reduccion, 2: 50% reduccion, 3: No hacer nada)
       call :reg_add_log "HKEY_CURRENT_USER\Software\Microsoft\Multimedia\Audio" "UserDuckingPreference" "REG_DWORD" "%UserDuckingPreference%"
-   )
-   if "%reset_values%"=="1" (
-      call :reg_del_log "HKEY_CURRENT_USER\Control Panel\Desktop" "PointerShadow"
-   ) else (
-      REM https://www.ninjaone.com/blog/enable-or-disable-mouse-pointer-shadow-in-windows/
-      call :reg_add_log "HKEY_CURRENT_USER\Control Panel\Desktop" "PointerShadow" "REG_SZ" "%PointerShadow%"
    )
 
    echo %alert_log% Puedes revisar logs en el directorio de ejecucion del script.
@@ -243,14 +242,18 @@ REM Mouse and keyboard buffer sizes credits (https://sites.google.com/view/melod
    pause
 
 goto menu_kbm
+REM =============================================
+REM END MENU
+REM =============================================
 
 REM =============================================
 REM FUNCTIONS
 REM =============================================
-REM GET TIMESTAMP YYYY-MM-DD-HH:mm:ss
+REM GET TIMESTAMP
 REM =============================================
 :get_ts
-   for /f "tokens=2-4 delims=/ " %%a in ("%date%") do set "ts=%%c-%%b-%%a-%time:~0,2%:%time:~3,2%:%time:~6,2%"
+   set "ts=%iso_date%-%time:~0,2%:%time:~3,2%:%time:~6,2%"
+   set "ts=%ts: =0%"
 goto :eof
 REM =============================================
 REM ADD/UPDATE REGLOG
@@ -268,13 +271,18 @@ REM =============================================
       echo [!ts!]-[AddModifyKey-ErrorNull] Path not defined - %value_name% - %value_type% - %data% >> "%log_file%"
       goto :eof
    )
+   if not defined value_type (
+      echo [!ts!]-[AddModifyKey-ErrorNull] ValueType not defined - %key_path% - %value_name% - %data% >> "%log_file%"
+      goto :eof
+   )
    REM caso especial /ve
    if /i "%value_name%"=="/ve" (
       if "%data%"=="" (
          echo [!ts!]-[AddModifyKey-ErrorNull] Data not defined - %key_path% - %value_type% >> "%log_file%"
          goto :eof
       )
-      reg add "%key_path%" /ve /d "%data%" /f >nul 2>&1
+      REM reg add "%key_path%" /ve /d "%data%" /f >nul 2>&1
+      reg add "%key_path%" /ve /t "%value_type%" /d "%data%" /f >nul 2>&1
       if !errorlevel! equ 0 (
          echo [!ts!]-[AddModifyKey-Ok] Value set - %key_path% - %value_type% - %data% >> "%log_file%"
       ) else (
@@ -296,7 +304,7 @@ REM =============================================
    )
    REM ejecutar reg add y capturar salida
    reg add "%key_path%" /v "%value_name%" /t "%value_type%" /d "%data%" /f >nul 2>&1
-   if %errorlevel% equ 0 (
+   if !errorlevel! equ 0 (
       echo [!ts!]-[AddModifyKey-Ok] Value set - %key_path% - %value_name% - %value_type% - %data% >> "%log_file%"
    ) else (
       echo [!ts!]-[AddModifyKey-Error] Unexpected error %key_path% - %value_name% - %value_type% - %data% >> "%log_file%"
@@ -315,11 +323,17 @@ if "%~1"=="" ( goto :eof )
    call :get_ts
 
    reg query "%key_path%" >nul 2>&1
-   if %errorlevel% neq 0 (
+   if !errorlevel! neq 0 (
       echo [!ts!]-[DeletedKey-Error] Path not found - %key_path% >> "%log_file%"
       goto :eof
    )
    if defined value_name (
+      REM comprobar el valor antes de borrar y tratarlo como idempotente
+      reg query "%key_path%" /v "%value_name%" >nul 2>&1
+      if !errorlevel! neq 0 (
+         echo [!ts!]-[DeletedValue-NotFound] Already absent - %key_path% - %value_name% >> "%log_file%"
+         goto :eof
+      )
       REM borrar valor concreto
       reg delete "%key_path%" /v "%value_name%" /f >nul 2>&1
       if !errorlevel! equ 0 (
@@ -337,6 +351,21 @@ if "%~1"=="" ( goto :eof )
       )
    )
 goto :eof
+
+REM =============================================
+REM SOUND EVENTS (.Current)
+REM Uso: call :win_sounds_log ".None"    (silenciar)
+REM      call :win_sounds_log ".Default" (restaurar)
+REM =============================================
+:win_sounds_log
+   set "win_sounds_mode=%~1"
+   call :get_ts
+   "%SYSTEMROOT%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop';$mode=$env:win_sounds_mode;$ts=$env:ts;$log=$env:log_file;$base='AppEvents\Schemes\Apps';function Write-Log([string]$m){[System.IO.File]::AppendAllText($log,('['+$ts+']-'+$m+[Environment]::NewLine),(New-Object System.Text.UTF8Encoding($false)))};try{$cu=[Microsoft.Win32.Registry]::CurrentUser;$paths=New-Object System.Collections.Generic.List[string];$stack=New-Object System.Collections.Stack;$stack.Push('');while($stack.Count -gt 0){$rel=[string]$stack.Pop();$full=if($rel){$base+'\'+$rel}else{$base};$k=$cu.OpenSubKey($full,$false);if($null -eq $k){continue};try{foreach($sn in $k.GetSubKeyNames()){$child=if($rel){$rel+'\'+$sn}else{$sn};if($sn -eq '.Current'){$paths.Add($child)}else{$stack.Push($child)}}}finally{$k.Close()}};$ok=0;$fail=0;foreach($rel in $paths){try{$cur=$cu.OpenSubKey(($base+'\'+$rel),$true);if($null -eq $cur){throw 'Current key not found'};try{if($mode -eq '.None'){$cur.SetValue('','',[Microsoft.Win32.RegistryValueKind]::String)}else{$parent=$rel -replace '\\\.Current$','';$set=$false;$def=$cu.OpenSubKey(($base+'\'+$parent+'\.Default'),$false);if($null -ne $def){try{$names=$def.GetValueNames();if($names -contains ''){$kind=$def.GetValueKind('');$val=$def.GetValue('',$null,[Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames);$cur.SetValue('',$val,$kind);$set=$true}}finally{$def.Close()}};if(-not $set){$cur.SetValue('','',[Microsoft.Win32.RegistryValueKind]::String)}};$ok++}finally{$cur.Close()}}catch{$fail++;Write-Log ('[SoundEvents-Error] '+$rel+' - '+$_.Exception.Message)}};Write-Log ('[SoundEvents-Ok] '+$mode+' - Current keys: '+$paths.Count+' - Updated: '+$ok+' - Failed: '+$fail);if($fail -gt 0){exit 1}else{exit 0}}catch{Write-Log ('[SoundEvents-Error] '+$_.Exception.Message);exit 1}"
+   set "win_sounds_rc=!errorlevel!"
+   if !win_sounds_rc! neq 0 (
+      echo [!ts!]-[SoundEvents-Error] PowerShell failed - exit !win_sounds_rc! >> "%log_file%"
+   )
+exit /b !win_sounds_rc!
 
 REM =============================================
 REM USB SELECTIVE SUSPEND
@@ -415,7 +444,7 @@ REM =============================================
    )
    REM Verify AC/DC configuration
    REM powercfg /QUERY SCHEME_CURRENT %PCIE_SUBGROUP% %PCIE_ASPM% >> "%log_file%" 2>&1
-   REM echo [!ts!]-[PCIE-Verify] Expected AC/DC: %pcie_aspm% >> "%log_file%"
+   REM echo [!ts!]-[PCIE-Verify] Expected AC/DC: %pcie_aspm_value% >> "%log_file%"
 goto :eof
 
 REM =============================================
@@ -423,4 +452,4 @@ REM END FUNCTIONS & SCRIPT
 REM =============================================
 
 endlocal
-exit
+exit /b 0
